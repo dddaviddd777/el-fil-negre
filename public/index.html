@@ -42,7 +42,7 @@
 
   <div class="tools"><button id="plan"><svg><use href="#map-icon"/></svg> <span>Plànol complet</span></button><button id="bookOpen">Quadern</button><button id="settings">Controls i opcions</button></div>
   <div id="saveWarning" hidden>El navegador no ha pogut desar la partida. Si tanques el joc pots perdre el progrés.</div>
-  <div id="credit">0.16.0 · Reconstrucció interpretativa · <b id="total"></b> + XVII</div>
+  <div id="credit">0.16.1 · Reconstrucció interpretativa · <b id="total"></b> + XVII</div>
  </div>
 </section>
 <section id="walk" hidden>
@@ -196,6 +196,6 @@
  <div id="layers"><button id="mapBook">Quadern</button><button id="locate">Posició</button><button id="street">Carrers</button><button id="trace">Rastre</button></div>
  <div class="source">Planta aproximada · Distàncies de joc · Ville de Paris / Paris Data · ODbL 1.0</div>
 </section>
-<div id="loader"><svg><use href="#emblem"/></svg><span>Preparant les galeries…</span></div>
+<div id="loader"><svg><use href="#emblem"/></svg><span id="loadStatus" role="status">Preparant les galeries…</span><button class="primary" id="retryLoad" hidden>Torna-ho a provar</button></div>
 <script src="game.js"></script>
 </body></html>

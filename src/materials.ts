@@ -4,7 +4,17 @@ export const painted=(w:number,h:number,fn:(c:CanvasRenderingContext2D)=>void)=>
  const a=document.createElement('canvas');a.width=w;a.height=h;fn(a.getContext('2d')!)
  const t=new T.CanvasTexture(a);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t
 }
-const load=new T.TextureLoader()
+// Bind before the first request. The menu must not show untextured walls on a cold load.
+const textures=new T.LoadingManager()
+const load=new T.TextureLoader(textures)
+export const texturesReady=new Promise<boolean>(resolve=>{
+ let ok=true
+ textures.onError=()=>{ok=false}
+ textures.onLoad=()=>resolve(ok)
+})
+export function onTextureProgress(progress:(count:number,total:number)=>void){
+ textures.onProgress=(_,count,total)=>progress(count,total)
+}
 export function tex(name:string,srgb=false){
  const t=load.load((window as any).embedded?.[name]??name)
  t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(srgb)t.colorSpace=T.SRGBColorSpace;return t

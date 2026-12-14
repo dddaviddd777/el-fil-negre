@@ -12,6 +12,10 @@ Escaneja el codi amb la càmera del mòbil o obre l’enllaç a l’ordinador. E
 
 Joc d’exploració en primera persona en català. La partida és local i no necessita cap compte. L’objectiu és sortir a la superfície. També pots caminar sense cap límit de temps i examinar les onze fites del quadern.
 
+## Edició 0.16.1 · Càrrega al navegador
+
+El joc mostra el progrés mentre descarrega les textures i obre el menú quan les galeries ja es veuen completes. Si la descàrrega s’interromp, pots tornar-ho a provar sense esborrar la partida. Per provar-ho en local, executa `node test/first-load.cjs` després de compilar el joc.
+
 ## Edició 0.16.0 · Primera baixada i visita de l’ossari
 
 - **0.14 · Practicar els controls** ofereix fins a un minut de pràctica a l’entrada, amb instruccions de teclat i ratolí o tàctils. Pots sortir-ne des de la pausa. El temps s’atura als menús. Les proves no modifiquen la partida que tenies desada.
@@ -41,7 +45,7 @@ Una vegada compilat el joc, executa `npm run check` i `npm test`. Per a les prov
 | Controls i orientació | `node test/controls.cjs` |
 | Requisits d’instal·lació i manifest del joc | `node test/install.cjs` |
 | Sortida i represa sense xarxa | `node test/browser.cjs` |
-| Actualització des del menú, represa i càrrega sense xarxa | `node test/upgrade.cjs`. Per provar també la migració, indica amb `OLD_DIST` la carpeta dist de la 0.13.1 |
+| Actualització des del menú, represa i càrrega sense xarxa | `node test/upgrade.cjs`. Per provar també la migració, indica amb `OLD_DIST` la carpeta dist de la 0.13.1 o la 0.16.0 |
 | Fites il·luminades i canvi d’orientació | `node --experimental-strip-types test/performance.cjs touch` |
 | Enquadraments fixos | `node --experimental-strip-types test/views.cjs`. La variable `SHOTS` indica on desar les captures |
 

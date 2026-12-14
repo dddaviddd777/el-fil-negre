@@ -10,6 +10,7 @@ import {Mystery,glyphs,names} from './mystery.ts'
 import {Discovery,discovered,positioned,orientation,lostPose} from './discovery.ts'
 import {offline} from './offline.ts'
 import {evidence,lower,upper,station,study,well,guided,checkpoint} from './pilot.ts'
+import {texturesReady,onTextureProgress} from './materials.ts'
 import {World} from './world.ts'
 import {Atlas} from './atlas.ts'
 import {Sound} from './sound.ts'
@@ -914,6 +915,7 @@ stick.onpointerdown=e=>{stickId=e.pointerId;stick.setPointerCapture(e.pointerId)
 stick.onpointermove=stickMove
 stick.onlostpointercapture=()=>{stickX=stickY=0;stickId=-1;(stick.firstElementChild as HTMLElement).style.transform=''}
 window.onkeydown=e=>{
+ if(!$('loader').hidden)return
  if(e.target instanceof HTMLTextAreaElement&&e.code!=='Escape')return
  if(e.key==='?'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
   if(state==='walk'||state==='home'){e.preventDefault();controls()}
@@ -1129,13 +1131,19 @@ function preview(){
 }
 async function boot(){
  try{
+  $('home').inert=true
+  onTextureProgress((count,total)=>{$('loadStatus').textContent='Preparant les galeries… '+count+' / '+total})
   world=new World(view);pursuer=new Shadow(world.scene);figure=new Shadow(world.scene);signs=new Signs(world.scene);syncOrientation();show('home')
   preview()
-  await document.fonts.ready
-  await new Promise(resolve=>setTimeout(resolve,240))
-  preview();$('loader').hidden=true
+  const [complete]=await Promise.all([texturesReady,document.fonts.ready])
+  if(!complete){
+   $('loadStatus').textContent='Falten imatges de les galeries. Comprova la connexió i torna-ho a provar.'
+   $('retryLoad').hidden=false
+   button('retryLoad',()=>location.reload())
+   return
+  }
+  preview();$('loader').hidden=true;$('home').inert=false
   requestAnimationFrame(frame)
-  for(const ms of [750,1800,4100])setTimeout(()=>{if(state==='home')preview()},ms)
  }catch(e){console.error(e);$('loader').textContent='No s’ha pogut obrir el món 3D. Cal un navegador compatible amb WebGL 2.'}
 }
 void boot()

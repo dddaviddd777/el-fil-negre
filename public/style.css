@@ -372,3 +372,5 @@ kbd{font:11px var(--mono);opacity:.69;float:right}
 
 #home.practicing #update{display:none}
 #home .link#practice span,#home .link#update span{font:12px var(--mono)}
+#loadStatus{max-width:min(90vw,390px);line-height:1.55;text-align:center}
+#retryLoad{width:auto;padding-inline:22px}

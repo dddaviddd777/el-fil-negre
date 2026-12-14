@@ -4,6 +4,8 @@ const http=require('node:http'),path=require('node:path')
 const {readFile}=require('node:fs/promises')
 const old=process.env.OLD_DIST
 const current=path.resolve(__dirname,'../dist')
+const version=require('../package.json').version
+const expected=new RegExp(version.replaceAll('.','\\.'))
 const mime={html:'text/html; charset=utf-8',js:'application/javascript',css:'text/css',jpg:'image/jpeg',png:'image/png',woff2:'font/woff2',webmanifest:'application/manifest+json',txt:'text/plain'}
 let dir=old||current,next=false
 const server=http.createServer(async(req,res)=>{
@@ -67,7 +69,7 @@ const server=http.createServer(async(req,res)=>{
   const record=await saved()
   assert.equal(record.survey.pins.length,1);assert.equal(record.field.photos.length,1)
   if(old){
-   await check(/0\.13\.1/)
+   await check(/0\.(?:13\.1|16\.0)/)
    const replacement=c.waitForEvent('serviceworker')
    dir=current;await update()
    const worker=await replacement
@@ -82,8 +84,8 @@ const server=http.createServer(async(req,res)=>{
     throw Error('New service worker did not activate after closing the client')
    })
    await load()
-   await check(/0\.16\.0/)
-   console.log('Upgraded 0.13.1 -> 0.16.0 with note, image, marker and position')
+   await check(expected)
+   console.log('Upgraded to '+version+' with note, image, marker and position')
   }
   await tap('settings')
   await p.waitForFunction(()=>document.getElementById('offlineStatus').textContent.includes('Disponible'))
@@ -101,10 +103,10 @@ const server=http.createServer(async(req,res)=>{
   assert.ok(await p.isVisible('#leave'))
   assert.match(await p.textContent('#stat'),/Ossari/)
   assert.deepEqual((await saved('ossari')).p,pilot.p)
-  await check(/0\.16\.0/)
+  await check(expected)
   console.log('In-game update deferred while moving, active slot restored')
   await tap('leave')
-  await c.setOffline(true);await p.close();await load();await check(/0\.16\.0/)
+  await c.setOffline(true);await p.close();await load();await check(expected)
   await tap('resume')
   await tap('torch');await tap('menu')
   assert.equal((await saved()).light,false)
