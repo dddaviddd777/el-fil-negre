@@ -1,0 +1,23 @@
+{
+  "name": "el-fil-negre",
+  "private": true,
+  "version": "0.16.0",
+  "type": "module",
+  "scripts": {
+    "build":"node build.mjs",
+    "start":"node server.mjs",
+    "check":"tsc --noEmit",
+    "test":"node --experimental-strip-types --test test/*.test.mjs"
+  },
+  "dependencies":{
+    "three":"0.180.0",
+    "@fontsource/barlow-condensed":"5.2.6",
+    "@fontsource/ibm-plex-mono":"5.2.6",
+    "@fontsource/anton":"5.2.6"
+  },
+  "devDependencies":{
+    "esbuild":"0.25.10",
+    "typescript":"5.9.3",
+    "@types/three":"0.180.0"
+  }
+}

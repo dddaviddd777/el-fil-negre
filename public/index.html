@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#111313">
+<title>El fil negre · Catacumbes de París</title>
+<meta name="description" content="Explora les catacumbes de París en primera persona. Segueix el fil negre o perd-te a les fosques. Joc en català per a ordinador i mòbil.">
+<meta name="apple-mobile-web-app-title" content="El fil negre">
+<link rel="apple-touch-icon" href="icon192.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="map-icon" viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6 2V5"/></symbol>
+<symbol id="beam" viewBox="0 0 24 24"><path d="M6 22L2 18l8-8 1-4 7 7-4 1zM9 11l4 4m.5-12l.7-2m4.2 5l2.2-2.2M21 11l2-1"/></symbol>
+<symbol id="emblem" viewBox="0 0 60 60"><circle cx="30" cy="30" r="24"/><circle cx="30" cy="30" r="19"/><path d="M30 0v10m0 40v10M0 30h10m40 0h10M21 23a9 9 0 0 1 18 0v15H21zm4 15v-9a5 5 0 0 1 10 0v9m-17 4h24m-26 4h28"/></symbol>
+</defs></svg>
+<canvas id="view" aria-label="Vista en primera persona"></canvas>
+<div id="glass"></div>
+<section id="home" class="sheet">
+ <div class="column">
+  <header><svg><use href="#emblem"/></svg> PARÍS &nbsp; / &nbsp; XIV<sup>e</sup></header>
+  <div id="cover">
+   <h1>El fil negre</h1>
+   <div class="sub">Catacumbes de París</div>
+   <p>El plànol es dibuixa amb cada passa. Explora amb guix i brúixola o perd-te sense cap pista.</p>
+  </div>
+  <div id="paused" hidden><h2>En pausa</h2><p id="stat"></p></div>
+  <button id="update" class="link" hidden>Desar i actualitzar <span>Nova versió ↗</span></button>
+  <button id="resume" class="primary" hidden>Continuar <span>→</span></button>
+  <button id="start" class="primary">Explorar les galeries <span>→</span></button>
+  <button id="practice" class="link">Practicar els controls <span>60 s ↗</span></button>
+  <button id="lost" class="link">Perdre’m a les fosques <span>Sense ajudes</span></button>
+  <button id="dread" class="link"><b>La presència</b><span>Terror lliure</span></button>
+  <button id="expedition" class="link"><b>El quadern vermell</b><span>Supervivència</span></button>
+  <button id="story" class="link"><b>La segona ratlla</b><span>Misteri</span></button>
+  <button id="pilot" class="link"><b>Visita de l’ossari</b><span>150 m ↗</span></button>
+  <button id="leave" class="link" hidden>Tornar al menú principal <span>↗</span></button>
+  <button id="choose" class="link">Triar punt de partida <span>↗</span></button>
+
+  <div class="tools"><button id="plan"><svg><use href="#map-icon"/></svg> <span>Plànol complet</span></button><button id="bookOpen">Quadern</button><button id="settings">Controls i opcions</button></div>
+  <div id="saveWarning" hidden>El navegador no ha pogut desar la partida. Si tanques el joc pots perdre el progrés.</div>
+  <div id="credit">0.16.0 · Reconstrucció interpretativa · <b id="total"></b> + XVII</div>
+ </div>
+</section>
+<section id="walk" hidden>
+ <output id="meter" hidden></output>
+ <aside id="lesson" hidden><div class="tag"><span id="phase"></span><span id="seconds"></span></div><div id="instruction" aria-live="polite"></div><div id="lessonBar"></div></aside>
+ <div id="status"><span id="area"></span><b id="subtitle"></b></div>
+ <div class="actions">
+  <button class="round" id="hide" aria-label="Vista neta (H). Toca per tornar" title="Vista neta (H). Toca per tornar"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  <button class="round" id="torch" aria-keyshortcuts="F" aria-label="Llanterna (F)" title="Llanterna (F)"><svg><use href="#beam"/></svg><span id="torchLabel">Apagar la llum</span><kbd>F</kbd></button>
+  <button class="round" id="beamWidth" data-key="B" aria-keyshortcuts="B" aria-label="Concentrar el feix (B)" title="Concentrar el feix (B)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M1 12h6m10 0h6M12 1v6m0 10v6"/></svg></button>
+  <button class="round" id="gear" data-key="T" aria-keyshortcuts="T I" title="Equip (T)" aria-label="Equip (T)"><svg viewBox="0 0 24 24"><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM3 12h7m4 0h7M10 10h4v5h-4z"/></svg></button>
+  <button class="round" id="map" data-key="M" aria-keyshortcuts="M" aria-label="Mapa (M)" title="Mapa (M)"><svg><use href="#map-icon"/></svg></button>
+  <button class="round" id="menu" data-key="P" aria-keyshortcuts="P" aria-label="Pausa" title="Pausa (P)">Ⅱ</button>
+ </div>
+ <canvas width="336" height="336" id="mini" hidden aria-label="Minimapa orientat al nord"></canvas><div id="dot"></div>
+ <div id="compass" hidden aria-label="Brúixola"><svg viewBox="-54 -54 108 108">
+   <g id="dial"><circle r="49" stroke-dasharray="1 5.414" stroke-width="5"/><circle r="45" stroke-width=".6"/><path d="M-5 0L0 -29L5 0Z" fill="#c15538" stroke="#dc8264"/><path d="M-5 0L0 29L5 0Z" fill="#e1d5b9"/><text y="-32">N</text><text x="35" y="4">E</text><text y="41">S</text><text x="-35" y="4">O</text></g>
+   <circle r="3" fill="#795333"/><path d="M-3 -52L0 -46L3 -52Z" fill="#ffd47a"/>
+ </svg></div>
+ <div id="stick"><div></div></div>
+ <button id="guide" title="Seguir el fil automàticament (G)">Seguir el fil</button>
+ <button id="interact" aria-keyshortcuts="R Space" hidden></button>
+ <div id="tip"></div>
+ <div id="veil"></div><div id="hint" role="group" aria-label="Controls de joc">
+  <span id="moveKeys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Caminar</span>
+  <span id="leanKeys"><kbd>Q</kbd><kbd>E</kbd> Treure el cap</span>
+  <span id="stairKeys"><kbd>W</kbd> Avançar <kbd>S</kbd> Tornar</span>
+  <button id="cursorMode" aria-keyshortcuts="Tab" aria-pressed="false"><kbd>Tab</kbd><span>o clic</span> <b id="cursorText">per alliberar el cursor</b></button>
+  <button id="help" aria-label="Mostrar els controls" title="Controls i opcions (?)"><kbd>?</kbd> Controls</button>
+ </div>
+</section>
+<section id="popup" class="sheet" hidden>
+ <div class="panel">
+  <button class="close round" id="close" aria-label="Tancar">×</button>
+  <div class="tag" id="kind"></div><h2 id="title"></h2>
+  <div id="choices" hidden></div>
+  <div id="book" hidden></div>
+  <div id="riddle" hidden>
+   <p>Hi ha tres solcs al brocal. Traça les marques en l’ordre en què apareixen de l’entrada al pou.</p>
+   <div id="sequence" aria-live="polite"></div>
+   <div id="glyphs"><button>○<small>Cercle</small></button><button>△<small>Triangle</small></button><button>◇<small>Rombe</small></button></div>
+   <p id="reply" aria-live="polite"></p>
+   <details id="memory"><summary>Consultar el quadern</summary><p id="markList"></p></details>
+  </div>
+  <div id="brief" hidden>
+   <p>Un topògraf ha deixat un quadern a la cambra est de la galeria XVII. Tens 12 minuts per recuperar-lo i tornar a pujar per un dels dos pous.</p>
+   <p>Obre la caixa que tens al davant. Baixa pel pou I, avança fins a la placa EST i gira a l’esquerra. Les piles duren més amb el feix obert. Atura’t si et falta l’aire.</p>
+   <p id="controlsExp">Obre l’equip amb la motxilla o T. Prem I per veure les provisions, Y per mirar el rellotge i L per canviar de llum.</p>
+   <label><input id="iron" type="checkbox"> Una sola vida</label>
+   <p id="consequence"></p>
+  </div>
+  <div id="choice" hidden>
+    <p id="decision"></p><div class="pair"><button id="snap">Trencar la cinta</button><button id="record">Gravar la meva veu</button></div>
+  </div>
+  <div id="kit" hidden>
+   <div id="pack" hidden><h4 id="timeLeft"></h4><p id="goal"></p>
+    <div id="meters"></div>
+    <div class="pair"><button id="refill"></button><button id="drink"></button></div>
+   </div>
+   <button id="watch" class="link">Mirar el rellotge <kbd>Y</kbd></button>
+   <h4>Moviment</h4>
+   <div class="pair"><button id="squat">Ajupir-me <kbd>C</kbd></button><button id="crawl">Arrossegar-me <kbd>X</kbd></button>
+   <button id="leftLean">Inclinar-se a l’esquerra <kbd>Q</kbd></button><button id="rightLean">Inclinar-se a la dreta <kbd>E</kbd></button></div>
+   <h4>Il·luminació <kbd>L</kbd></h4>
+   <div class="pair triple" id="lights"><button>Llanterna</button><button>Llum de mina</button><button>Torxa</button></div>
+   <div id="navigation">
+    <h4>Senyals</h4>
+    <div class="pair"><button id="markLeft">← &nbsp; Guix <kbd>1</kbd></button><button id="markRight">Guix &nbsp; → <kbd>2</kbd></button>
+    <button id="markX">× &nbsp; Creu <kbd>3</kbd></button><button id="stack">Pedres <kbd>4</kbd></button>
+    <button id="undoMark">Desfer el senyal</button><button id="needle">Brúixola <kbd>V</kbd></button></div>
+    <h4>Quadern de camp</h4>
+    <div class="pair"><button id="photo">Fer una foto <kbd>K</kbd></button><button id="sketch">Notes i croquis</button></div>
+   </div>
+  </div>
+  <div id="pad" hidden>
+   <label for="notes">Notes de l’expedició</label>
+   <textarea id="notes" rows="3" maxlength="4000" placeholder="Després de la volta de pedra, a mà esquerra…"></textarea>
+   <h4>Croquis a mà alçada</h4>
+   <canvas id="draft" width="800" height="510" aria-label="Dibuixa el recorregut a mà"></canvas>
+   <div class="pair"><button id="undoInk">Desfer el traç</button><button id="keepNotes">Desar i tornar</button></div>
+   <h4 id="photoCount"></h4><div id="album"></div>
+  </div>
+  <div id="options" hidden>
+    <div id="shortcuts">
+     <div class="mouseIntro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 2v8M5 10h14M12 5v2"/></svg><div>
+      <strong>Mou el ratolí per mirar al voltant.</strong>
+      <p>Prem <kbd>Tab</kbd> o fes clic per alliberar el cursor i prémer els botons. Per tornar a mirar, prem <kbd>Tab</kbd> o fes clic al túnel.</p>
+     </div></div>
+     <dl class="bindings">
+      <div><dt>Avançar i retrocedir</dt><dd><kbd>W</kbd><kbd>S</kbd></dd></div>
+      <div><dt>Caminar de costat</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div>
+      <div><dt>Treure el cap sense moure els peus</dt><dd><kbd>Q</kbd><kbd>E</kbd></dd></div>
+      <div><dt>Encendre o apagar la llanterna</dt><dd><kbd>F</kbd></dd></div>
+      <div><dt>Examinar, recollir o canviar de nivell</dt><dd><kbd>R</kbd> o <kbd>Espai</kbd></dd></div>
+      <div><dt>Equip i motxilla</dt><dd><kbd>T</kbd> o <kbd>I</kbd></dd></div>
+      <div><dt>Mapa i quadern</dt><dd><kbd>M</kbd><kbd>J</kbd></dd></div>
+      <div><dt>Pausa</dt><dd><kbd>P</kbd> o <kbd>Esc</kbd></dd></div>
+     </dl>
+     <details id="moreKeys"><summary>Més controls</summary>
+      <dl class="bindings">
+       <div><dt>Córrer</dt><dd><kbd>Maj</kbd></dd></div>
+       <div><dt>Ajupir-se i arrossegar-se</dt><dd><kbd>C</kbd><kbd>X</kbd></dd></div>
+       <div><dt>Canviar de llum</dt><dd><kbd>L</kbd></dd></div>
+       <div><dt>Canviar l’amplada del feix</dt><dd><kbd>B</kbd> o clic dret</dd></div>
+       <div><dt>Rellotge i brúixola</dt><dd><kbd>Y</kbd><kbd>V</kbd></dd></div>
+       <div><dt>Fer una fotografia</dt><dd><kbd>K</kbd></dd></div>
+       <div><dt>Deixar un senyal</dt><dd><kbd>1</kbd> – <kbd>4</kbd></dd></div>
+       <div><dt>Seguir el fil o saltar l’escala</dt><dd><kbd>G</kbd></dd></div>
+       <div><dt>Mostrar o amagar el minimapa</dt><dd><kbd>N</kbd></dd></div>
+       <div><dt>Amagar o recuperar la interfície</dt><dd><kbd>H</kbd></dd></div>
+       <div><dt>Consultar els controls</dt><dd><kbd>?</kbd></dd></div>
+      </dl>
+     </details>
+    </div>
+    <p id="touchIntro" class="note">Mou el comandament amb el polze esquerre i arrossega la vista amb el dret. Toca la llanterna per encendre o apagar la llum, i la motxilla per obrir l’equip. Toca el marc per ocultar els controls i la pantalla per tornar.</p>
+    <h4>Preferències</h4>
+    <label>Orientació<select id="orient"><option value="3">Descoberta i posició</option><option value="4">Descoberta sense posició</option><option value="0">Mapa complet i posició</option><option value="1">Mapa complet sense posició</option><option value="5">Només el meu croquis</option><option value="2">Sense ajudes</option></select></label>
+    <p class="note">A mesura que camines es dibuixen les galeries. Amb la posició activada pots posar banderoles al plànol. Sense ajudes desapareixen també el fil del sostre i els indicadors. Amb R o Espai pots sortir quan siguis al peu d’una escala. Prem P per recuperar l’orientació des d’aquest menú.</p>
+    <label>Minimapa mentre camines<input type="checkbox" checked id="showmini"></label>
+    <label>Font de llum<select id="lamp"><option value="0">Llanterna</option><option value="1">Llum de mina</option><option value="2">Torxa de foc</option></select></label>
+    <label>Llum del focus<input type="range" min="35" max="190" value="100" id="power"></label>
+    <label id="fearRow" hidden>Freqüència dels fenòmens<select id="fear"><option value="0.62">Esporàdica</option><option value="1" selected>Normal</option><option value="1.65">Intensa</option></select></label>
+    <label>Ressò de les galeries<input type="range" min="0" max="100" value="65" id="reverb"></label>
+    <label>Volum general<input type="range" min="0" max="100" value="55" id="vol"></label>
+    <label>Volum de les passes<input type="range" min="0" max="100" value="35" id="steps"></label>
+    <label>Sensibilitat<input type="range" min="30" max="180" value="90" id="sensitivity"></label>
+    <label>Balanceig al caminar<input type="checkbox" checked id="bob"></label>
+    <label>Mostrar fotogrames per segon<input type="checkbox" id="monitor"></label>
+    <h4>Joc sense connexió</h4>
+    <p id="offlineStatus" class="note" role="status">Descarregant el joc…</p>
+    <button id="install" class="link" hidden>Instal·lar el joc <span>↗</span></button>
+    <p class="note" id="installHint">Les partides es desen en aquest navegador. A l’iPhone o l’iPad, obre la versió web a Safari i tria «Compartir» → «Afegir a la pantalla d’inici».</p>
+    <p class="note">Els espais i els accessos són una interpretació per al joc. Les distàncies són virtuals. No serveix per orientar-se al subsòl real.</p>
+  </div>
+  <div id="rubbing" hidden></div>
+  <div id="confirmReset" hidden><p>Es perdran la posició, el plànol, les anotacions i les fotos d’aquesta partida. Les altres partides es conservaran.</p><button id="erase" class="link">Esborrar i començar de zero <span>↗</span></button></div>
+  <p id="description" hidden></p>
+  <button id="accept" class="primary">Tornar</button>
+ </div>
+</section>
+<section id="atlas" hidden>
+ <canvas id="paper"></canvas>
+ <div class="maphead"><div><div class="tag">ATLES SUBTERRANI &nbsp; / &nbsp; PARÍS XIV</div><h3 id="where">Xarxa de galeries</h3><div id="progress"></div></div><button id="back" class="round" aria-label="Tancar mapa">×</button></div>
+ <button id="pin" title="Marca el punt on ets"><svg viewBox="0 0 24 24"><path d="M5 22V3M5 4c5-4 9 3 15-1v11c-6 4-10-3-15 1"/></svg><span>Marca aquí</span></button>
+ <div id="switchMap"><button id="charted">Descobert</button><button id="complete">Complet</button></div>
+ <div class="maptools">
+  <button id="plus" class="round" aria-label="Ampliar">+</button><button id="minus" class="round" aria-label="Reduir">−</button>
+  <button id="focus">Centrar</button><button id="all">Tot el pla</button>
+ </div>
+ <div id="key"><div><i></i> Visita <i></i> Galeries <i></i> Enllaços de joc</div><div>◇ Sortida &nbsp; · &nbsp; ○ Fita &nbsp; · &nbsp; N ↑</div><div><span style="color:#7ebdca">Blau</span> Aigua &nbsp; · &nbsp; Gris Pas estret</div></div>
+ <div id="layers"><button id="mapBook">Quadern</button><button id="locate">Posició</button><button id="street">Carrers</button><button id="trace">Rastre</button></div>
+ <div class="source">Planta aproximada · Distàncies de joc · Ville de Paris / Paris Data · ODbL 1.0</div>
+</section>
+<div id="loader"><svg><use href="#emblem"/></svg><span>Preparant les galeries…</span></div>
+<script src="game.js"></script>
+</body></html>

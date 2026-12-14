@@ -1,0 +1,35 @@
+const {chromium}=require('playwright')
+const {spawn}=require('node:child_process')
+const path=require('path')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const srv=spawn(process.execPath,['server.mjs'],{cwd:path.resolve(__dirname,'..'),env:{...process.env,PORT:'6382'},windowsHide:true})
+ let browser
+ try{
+  await new Promise((ok,fail)=>{srv.stdout.once('data',ok);srv.once('error',fail);srv.once('exit',fail)})
+  browser=await chromium.launchPersistentContext('',{channel:'chrome',headless:true,args:['--enable-unsafe-swiftshader'],viewport:{width:393,height:852},isMobile:true,hasTouch:true})
+  const c=browser
+  const p=await c.newPage()
+  const errors=[]
+  p.on('pageerror',err=>errors.push(err.message));p.on('console',e=>{if(e.type()==='error')errors.push(e.text().slice(-1100))})
+  const wait=async s=>p.locator(s).waitFor({state:'visible',timeout:15000})
+  const press=async k=>p.keyboard.press(k)
+  const click=async s=>p.locator('#'+s).click({timeout:8000})
+  const saved=async()=>await p.evaluate(()=>JSON.parse(localStorage.getItem('elfilnegre-v1')))
+  await p.goto('http://127.0.0.1:6382/');await p.evaluate(()=>navigator.serviceWorker.ready)
+  console.log('Offline cache items:',await p.evaluate(async()=>{let name=(await caches.keys())[0];return (await (await caches.open(name)).keys()).length}))
+  assert.equal((await p.evaluate(()=>fetch('app.webmanifest').then(r=>r.json()))).display,'fullscreen')
+  await p.waitForSelector('#loader',{state:'hidden',timeout:30000})
+  const client=await c.newCDPSession(p)
+  const {installabilityErrors}=await client.send('Page.getInstallabilityErrors')
+  const manifest=await client.send('Page.getAppManifest')
+  console.log('Manifest',manifest.url,manifest.errors,installabilityErrors)
+  assert.deepEqual(installabilityErrors,[])
+  assert.equal(manifest.errors.filter(e=>e.critical).length,0)
+  assert.equal(JSON.parse(manifest.data).icons.length,2)
+  await p.locator('#settings').tap()
+  await p.waitForFunction(()=>document.getElementById('offlineStatus').textContent.includes('Disponible'))
+  console.log('Install prompt available in Chrome',await p.isVisible('#install'))
+  assert.deepEqual(errors,[])
+ }finally{if(browser)await browser.close();srv.kill()}
+})().catch(err=>{console.error(err);process.exitCode=1})

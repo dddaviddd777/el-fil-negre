@@ -1,0 +1,262 @@
+import {type Echo} from './pursuit.ts'
+import {length,pcm,rate} from './footfalls.ts'
+type Surface='dirt'|'water'|'stone'
+
+export class Sound {
+  footfalls:AudioBuffer[]=[]
+  private previous:number[]=[]
+  private foot=1
+  ctx?:AudioContext
+  master?:GainNode
+  noise?:AudioBuffer
+  private tails:GainNode[]=[]
+  private ghostBus?:GainNode
+  private drone?:GainNode
+  private nextPool=0
+  private nextRoom=0
+  private poolPan=0
+  private poolLevel=0
+  nextDrop=0
+  init(){
+    if(!window.AudioContext)return
+    if(!this.ctx){
+      const ctx=this.ctx=new AudioContext(), node=this.master=ctx.createGain()
+      node.gain.value=0
+      const samples=atob(pcm)
+      for(let offset=0;offset<samples.length;offset+=length*2){
+        const buffer=ctx.createBuffer(1,length,rate),out=buffer.getChannelData(0)
+        for(let i=0;i<length;i++){
+          const j=offset+i*2
+          const v=samples.charCodeAt(j)|(samples.charCodeAt(j+1)<<8)
+          out[i]=(v<<16>>16)/32768
+        }
+        this.footfalls.push(buffer)
+      }
+      const limiter=ctx.createDynamicsCompressor()
+      node.connect(limiter);limiter.connect(ctx.destination)
+      this.noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
+      const raw=this.noise.getChannelData(0)
+      for(let i=0;i<raw.length;i++)raw[i]=Math.random()*2-1
+      // Stereo responses: close limestone quarry, packed bone gallery and the circular chamber.
+      // Keep dry footsteps quiet. Only the small reflected component changes with position.
+      const hum=this.drone=ctx.createGain();hum.connect(node)
+      for(const [duration,delay,damping] of [[.62,.014,2950],[.34,.009,1760],[1.37,.028,3950]]){
+        const mix=ctx.createGain(),ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*duration),ctx.sampleRate)
+        mix.gain.value=0
+        for(let side=0;side<2;side++){
+          const a=ir.getChannelData(side)
+          // Later returns lose high frequencies first. Stone, bone and the well have different tails.
+          let low=0
+          for(let i=0;i<a.length;i++){
+            const t=i/ctx.sampleRate
+            if(t<=delay)continue
+            const x=(t-delay)/duration,noise=Math.random()*2-1
+            low+=(noise-low)*.13
+            const diffuse=Math.min(1,x*15)
+            a[i]=(noise*(1-.82*diffuse)+low*diffuse)*Math.exp(-5.4*x)*Math.sqrt(12/a.length)
+          }
+          for(const [i,n] of [1,1.42,2.1,2.36,3.8,5.21].entries()){
+            const at=(delay*n+.0014*(side-.5)*(i%2?1:-1))*ctx.sampleRate
+            a[Math.round(at)]+=(i===2?-.31:.36)/(1+.46*i)
+          }
+        }
+        const filter=ctx.createBiquadFilter(),room=ctx.createConvolver()
+        filter.type='lowpass';filter.frequency.value=damping
+        room.normalize=false;room.buffer=ir
+        mix.connect(filter);filter.connect(room);room.connect(node)
+        this.tails.push(mix)
+      }
+      for(const frequency of [43,64.7,65.2,86.2]){
+        const osc=ctx.createOscillator(),amp=ctx.createGain()
+        osc.frequency.value=frequency;amp.gain.value=.032
+        osc.connect(amp);amp.connect(hum);osc.start()
+      }
+      const air=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),amp=ctx.createGain()
+      air.buffer=this.noise;air.loop=true;bp.type='lowpass';bp.frequency.value=340;amp.gain.value=.14
+      air.connect(bp);bp.connect(amp);amp.connect(hum);air.start()
+    }
+    void this.ctx.resume().catch(()=>{})
+  }
+  place(time:number,weight:number,pool:number,stone:number,alcove:number,pan:number,amount:number){
+    const c=this.ctx
+    if(!c||!this.master)return
+    if(this.nextPool>time+7)this.nextPool=0
+    if(this.nextRoom>time+10)this.nextRoom=0
+    const t=c.currentTime
+    this.poolPan=pan;this.poolLevel=weight*pool
+    const levels=[stone*.39,(1-stone)*(1-pool)*(.28+.14*alcove),pool*.55]
+    this.tails.forEach((g,i)=>g.gain.setTargetAtTime(levels[i]*weight*amount,t,.12))
+    this.drone?.gain.setTargetAtTime(1-weight*(.57+pool*.19),t,.18)
+    if(weight>.15&&time>this.nextRoom){
+      this.nextRoom=time+4+Math.random()*5
+      const side=Math.random()*1.7-.85
+      this.tone(1950,460,.48,.015*weight,side,0,true)
+      this.tone(561,908,.083,.005*weight,side,.024)
+    }
+    if(this.poolLevel>.05&&time>=this.nextPool){
+      this.nextPool=time+2.55+Math.random()*3.43
+      const vol=.019*this.poolLevel
+      const side=.84*this.poolPan,pitch=.82+.29*Math.random()
+      this.tone(435*pitch,950*pitch,.108,.83*vol,side)
+      this.tone(826*pitch,1280*pitch,.13,.31*vol,side,.022)
+      this.tone(1730,663,.17,.74*vol,side,.01,true)
+      if(Math.random()<.42)this.tone(723*pitch,1202*pitch,.083,.32*vol,side,.11+.14*Math.random())
+    }
+  }
+  private emit(p:StereoPannerNode){
+    p.connect(this.master!)
+    for(const node of this.tails)p.connect(node)
+  }
+  exhale(fatigue:number){
+   const c=this.ctx
+   if(!c||!this.noise||!this.master)return
+   const s=c.createBufferSource(),bp=c.createBiquadFilter(),amp=c.createGain(),t=c.currentTime
+   s.buffer=this.noise;bp.type='bandpass';bp.Q.value=.74
+   bp.frequency.setValueAtTime(810,t);bp.frequency.exponentialRampToValueAtTime(332,t+.5)
+   amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(.072*fatigue,t+.19);amp.gain.exponentialRampToValueAtTime(.0001,t+.81)
+   s.connect(bp);bp.connect(amp);amp.connect(this.master)
+   s.start(t,Math.random());s.stop(t+.86)
+  }
+  private channel?:{out:GainNode,filter:BiquadFilterNode,pan:PannerNode,delay:DelayNode}
+  stopTrail(){
+   this.channel?.out.disconnect()
+   this.channel=undefined
+  }
+  trail(e:Echo|undefined,angle:number,level:number){
+   const c=this.ctx
+   if(!e){this.stopTrail();return}
+   if(!c||!this.master)return
+   if(!this.channel){
+    const out=c.createGain(),pan=c.createPanner(),filter=c.createBiquadFilter(),delay=c.createDelay(.2)
+    pan.panningModel='HRTF';pan.rolloffFactor=0
+    filter.type='lowpass';filter.Q.value=.28
+    filter.connect(delay);delay.connect(pan);pan.connect(out);out.connect(this.master)
+    this.channel={out,pan,filter,delay}
+   }
+   const {out,pan,filter,delay}=this.channel,t=c.currentTime,a=e.bearing-angle
+   pan.positionX.setTargetAtTime(e.range*Math.sin(a),t,.038)
+   pan.positionY.setTargetAtTime(-1.28,t,.038)
+   pan.positionZ.setTargetAtTime(-e.range*Math.cos(a),t,.038)
+   filter.frequency.setTargetAtTime(2400/(1+1.66*e.bends),t,.056)
+   delay.delayTime.setTargetAtTime(e.range/343,t,.041)
+   out.gain.setTargetAtTime(.42*level*e.opacity/((1+e.bends*.4)*(1+e.range*.19)),t,.048)
+   if(e.step){
+    const s=c.createBufferSource()
+    s.buffer=this.footfalls[Math.floor(Math.random()*this.footfalls.length)]
+    s.playbackRate.value=.63+Math.random()*.16;s.connect(filter);s.start()
+   }
+  }
+  stopPresence(){
+   this.stopTrail()
+   this.ghostBus?.disconnect();this.ghostBus=undefined
+  }
+  // All unearthly sounds share a disconnectable bus. Scheduled syllables
+  // cannot spill over into an ordinary expedition when switching slots.
+  presence(kind:string,level:number){
+   const c=this.ctx
+   if(!c||!this.master||!this.noise)return
+   this.stopPresence()
+   const bus=this.ghostBus=c.createGain();bus.connect(this.master)
+   const side=Math.random()<.5?1:-1,start=c.currentTime
+   function pan(x:number){
+    const p=c!.createStereoPanner()
+    p.pan.value=x;p.connect(bus);return p
+   }
+   if(kind==='steps'){
+    for(let i=0;i<5;i++){
+     const source=c.createBufferSource(),amp=c.createGain(),low=c.createBiquadFilter()
+     source.buffer=this.footfalls[(i*3+2)%this.footfalls.length];source.playbackRate.value=.69+.04*(i%2)
+     low.frequency.value=640+49*i;amp.gain.value=(.033+.012*i)*level
+     source.connect(low);low.connect(amp);amp.connect(pan(side*(.89-.19*i)))
+     source.start(start+.572*i+(i%2)*.057)
+    }
+    return
+   }
+   const breath=kind==='breath'
+   for(let i=0;i<(breath?3:12);i++){
+    const t=start+(breath?i*1.49:i*.29+(i>5?.62:0)),len=breath?1.138:.144+Math.random()*.244
+    const voice=pan(side*(breath?.26-.15*i:i<6?.77:-.55))
+    const noise=c.createBufferSource();noise.buffer=this.noise
+    const vowel=[[340,944,2210],[557,1138,2516],[410,1820,2380],[689,1430,2076]][Math.floor(Math.random()*4)]
+    for(const [k,hz] of (breath?[590+i*71,1360,2790]:vowel).entries()){
+     const amp=c.createGain(),band=c.createBiquadFilter()
+     const peak=(breath?.036:.041)*(1-k*.235)
+     amp.gain.setValueAtTime(.00001,t)
+     amp.gain.linearRampToValueAtTime(peak,t+len*(breath?.39:.18))
+     amp.gain.exponentialRampToValueAtTime(.0001,t+len)
+     band.type='bandpass';band.Q.value=breath?1.6:8
+     band.frequency.setValueAtTime(hz,t);band.frequency.linearRampToValueAtTime(hz*(i%2?.78:1.13),t+len)
+     noise.connect(band);band.connect(amp);amp.connect(voice)
+    }
+    noise.start(t,Math.random()*1.37,len)
+   }
+  }
+  volume(value:number){
+    if(this.ctx)this.master?.gain.setTargetAtTime(value,this.ctx.currentTime,.045)
+  }
+  tone(hz:number,end:number,duration:number,vol:number,pan=0,wait=0,noise=false){
+    const c=this.ctx
+    if(!c||!this.master)return
+    const t=c.currentTime+wait
+    const amp=c.createGain(),p=c.createStereoPanner()
+    amp.gain.setValueAtTime(.0001,t)
+    amp.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),t+.009)
+    amp.gain.exponentialRampToValueAtTime(.0001,t+duration)
+    p.pan.value=Math.min(1,Math.max(-1,pan))
+    amp.connect(p);this.emit(p)
+    if(noise){
+      const source=c.createBufferSource(),filter=c.createBiquadFilter()
+      source.buffer=this.noise!;filter.type='lowpass'
+      filter.frequency.setValueAtTime(hz,t);filter.frequency.exponentialRampToValueAtTime(end,t+duration)
+      source.connect(filter);filter.connect(amp)
+      source.start(t);source.stop(t+duration+.01)
+    }else{
+      const osc=c.createOscillator()
+      osc.frequency.setValueAtTime(hz,t);osc.frequency.exponentialRampToValueAtTime(end,t+duration)
+      osc.connect(amp);osc.start(t);osc.stop(t+duration+.01)
+    }
+  }
+
+  step(surface:Surface,volume:number,speed:number){
+    const c=this.ctx
+    if(!c||!this.master||!this.footfalls.length||volume<=0)return
+    const s=c.createBufferSource(),color=c.createBiquadFilter(),gain=c.createGain(),p=c.createStereoPanner()
+    let index=Math.floor(Math.random()*this.footfalls.length)
+    while(this.previous.includes(index))index=(index+1)%this.footfalls.length
+    this.previous=[index,...this.previous.slice(0,3)]
+    const run=Math.min(1,Math.max(0,(speed-1.72)/2))
+    const water=surface==='water',stone=surface==='stone'
+    const t=c.currentTime
+    s.buffer=this.footfalls[index]
+    s.playbackRate.value=(stone?1.09:.825)+Math.random()*.09+run*.12
+    color.type='lowpass';color.frequency.value=(water?680:stone?920:1650)+Math.random()*245
+    color.Q.value=-3
+    gain.gain.value=volume*.067*(.88+.20*Math.random())*(.68+.32*Math.min(1,speed/1.5))*(water?.54:stone?.83:1)
+    this.foot=-this.foot
+    p.pan.value=this.foot*(.057+Math.random()*.041)
+    s.connect(color);color.connect(gain);gain.connect(p);this.emit(p)
+    s.start(t)
+    // A soft, differently timed wash over the submerged ground.
+    if(water&&this.noise){
+      const wash=c.createBufferSource(),band=c.createBiquadFilter(),wet=c.createGain()
+      wash.buffer=this.noise
+      band.type='bandpass';band.Q.value=.85
+      band.frequency.setValueAtTime(1150+Math.random()*380,t)
+      band.frequency.exponentialRampToValueAtTime(420,t+.24)
+      wet.gain.setValueAtTime(0,t);wet.gain.linearRampToValueAtTime(volume*.067,t+.042)
+      wet.gain.exponentialRampToValueAtTime(.00001,t+.33)
+      wash.connect(band);band.connect(wet);wet.connect(p)
+      wash.start(t,Math.random()*2.5,.34)
+    }
+  }
+  click(){ this.tone(2700,420,.078,.38,0,0,true);this.tone(241,86,.092,.14) }
+  drip(t:number){
+    if(this.nextDrop>t+10)this.nextDrop=0
+    if(t>this.nextDrop){
+      this.nextDrop=t+2.6+Math.random()*6.8
+      const p=Math.random()*2-1
+      this.tone(433,882,.145,.041,p); this.tone(798,627,.93,.018,p,.156)
+    }
+
+  }
+}

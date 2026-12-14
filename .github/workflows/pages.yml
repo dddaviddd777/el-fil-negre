@@ -1,0 +1,62 @@
+name: El fil negre · GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Comprovar i preparar el joc
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - name: Comprovar la versió i els recursos de la PWA
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs'
+          import assert from 'node:assert/strict'
+          const version = JSON.parse(fs.readFileSync('package.json')).version
+          assert.ok(fs.readFileSync('dist/index.html','utf8').includes(version + ' ·'))
+          const sw = fs.readFileSync('dist/sw.js','utf8')
+          const assets = JSON.parse(sw.match(/^const files=(.+)$/m)[1])
+          for (const file of assets) assert.ok(fs.existsSync('dist/' + file), file)
+          JS
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  publish:
+    name: Publicar el joc
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: verify
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Desplegar la versió comprovada
+        id: deployment
+        uses: actions/deploy-pages@v4
