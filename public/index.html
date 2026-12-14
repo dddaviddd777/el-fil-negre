@@ -42,7 +42,7 @@
 
   <div class="tools"><button id="plan"><svg><use href="#map-icon"/></svg> <span>Plànol complet</span></button><button id="bookOpen">Quadern</button><button id="settings">Controls i opcions</button></div>
   <div id="saveWarning" hidden>El navegador no ha pogut desar la partida. Si tanques el joc pots perdre el progrés.</div>
-  <div id="credit">0.16.1 · Reconstrucció interpretativa · <b id="total"></b> + XVII</div>
+  <div id="credit">0.17.0 · Reconstrucció interpretativa · <b id="total"></b> + XVII</div>
  </div>
 </section>
 <section id="walk" hidden>
@@ -50,9 +50,8 @@
  <aside id="lesson" hidden><div class="tag"><span id="phase"></span><span id="seconds"></span></div><div id="instruction" aria-live="polite"></div><div id="lessonBar"></div></aside>
  <div id="status"><span id="area"></span><b id="subtitle"></b></div>
  <div class="actions">
-  <button class="round" id="hide" aria-label="Vista neta (H). Toca per tornar" title="Vista neta (H). Toca per tornar"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+  <button class="round" id="hide" aria-label="Amagar els controls. Toca la pantalla per tornar." title="Amagar els controls"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
   <button class="round" id="torch" aria-keyshortcuts="F" aria-label="Llanterna (F)" title="Llanterna (F)"><svg><use href="#beam"/></svg><span id="torchLabel">Apagar la llum</span><kbd>F</kbd></button>
-  <button class="round" id="beamWidth" data-key="B" aria-keyshortcuts="B" aria-label="Concentrar el feix (B)" title="Concentrar el feix (B)" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M1 12h6m10 0h6M12 1v6m0 10v6"/></svg></button>
   <button class="round" id="gear" data-key="T" aria-keyshortcuts="T I" title="Equip (T)" aria-label="Equip (T)"><svg viewBox="0 0 24 24"><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M5 6h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2ZM3 12h7m4 0h7M10 10h4v5h-4z"/></svg></button>
   <button class="round" id="map" data-key="M" aria-keyshortcuts="M" aria-label="Mapa (M)" title="Mapa (M)"><svg><use href="#map-icon"/></svg></button>
   <button class="round" id="menu" data-key="P" aria-keyshortcuts="P" aria-label="Pausa" title="Pausa (P)">Ⅱ</button>
@@ -70,8 +69,9 @@
   <span id="moveKeys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Caminar</span>
   <span id="leanKeys"><kbd>Q</kbd><kbd>E</kbd> Treure el cap</span>
   <span id="stairKeys"><kbd>W</kbd> Avançar <kbd>S</kbd> Tornar</span>
-  <button id="cursorMode" aria-keyshortcuts="Tab" aria-pressed="false"><kbd>Tab</kbd><span>o clic</span> <b id="cursorText">per alliberar el cursor</b></button>
-  <button id="help" aria-label="Mostrar els controls" title="Controls i opcions (?)"><kbd>?</kbd> Controls</button>
+  <span id="rideKeys"><kbd>W</kbd> Accelerar <kbd>S</kbd> Frenar <kbd>A</kbd><kbd>D</kbd> Girar</span>
+  <span id="visibilityKey"><kbd>C</kbd> Amagar controls</span>
+  <span id="helpKey"><kbd>?</kbd> Ajuda</span>
  </div>
 </section>
 <section id="popup" class="sheet" hidden>
@@ -104,7 +104,7 @@
    </div>
    <button id="watch" class="link">Mirar el rellotge <kbd>Y</kbd></button>
    <h4>Moviment</h4>
-   <div class="pair"><button id="squat">Ajupir-me <kbd>C</kbd></button><button id="crawl">Arrossegar-me <kbd>X</kbd></button>
+   <div class="pair"><button id="squat">Ajupir-me <kbd>Z</kbd></button><button id="crawl">Arrossegar-me <kbd>X</kbd></button>
    <button id="leftLean">Inclinar-se a l’esquerra <kbd>Q</kbd></button><button id="rightLean">Inclinar-se a la dreta <kbd>E</kbd></button></div>
    <h4>Il·luminació <kbd>L</kbd></h4>
    <div class="pair triple" id="lights"><button>Llanterna</button><button>Llum de mina</button><button>Torxa</button></div>
@@ -129,14 +129,18 @@
     <div id="shortcuts">
      <div class="mouseIntro"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 2v8M5 10h14M12 5v2"/></svg><div>
       <strong>Mou el ratolí per mirar al voltant.</strong>
-      <p>Prem <kbd>Tab</kbd> o fes clic per alliberar el cursor i prémer els botons. Per tornar a mirar, prem <kbd>Tab</kbd> o fes clic al túnel.</p>
+      <p>Prem <kbd>C</kbd> per amagar o recuperar els controls. Amb <kbd>P</kbd> o <kbd>Esc</kbd> poses el joc en pausa i recuperes el cursor.</p>
      </div></div>
      <dl class="bindings">
+      <div><dt>Mostrar o amagar els controls</dt><dd><kbd>C</kbd></dd></div>
       <div><dt>Avançar i retrocedir</dt><dd><kbd>W</kbd><kbd>S</kbd></dd></div>
       <div><dt>Caminar de costat</dt><dd><kbd>A</kbd><kbd>D</kbd></dd></div>
       <div><dt>Treure el cap sense moure els peus</dt><dd><kbd>Q</kbd><kbd>E</kbd></dd></div>
       <div><dt>Encendre o apagar la llanterna</dt><dd><kbd>F</kbd></dd></div>
       <div><dt>Examinar, recollir o canviar de nivell</dt><dd><kbd>R</kbd> o <kbd>Espai</kbd></dd></div>
+      <div><dt>Pujar al patinet o baixar-ne</dt><dd><kbd>R</kbd></dd></div>
+      <div><dt>Accelerar i frenar</dt><dd><kbd>W</kbd><kbd>S</kbd></dd></div>
+      <div><dt>Girar amb el patinet</dt><dd>Ratolí o <kbd>A</kbd><kbd>D</kbd></dd></div>
       <div><dt>Equip i motxilla</dt><dd><kbd>T</kbd> o <kbd>I</kbd></dd></div>
       <div><dt>Mapa i quadern</dt><dd><kbd>M</kbd><kbd>J</kbd></dd></div>
       <div><dt>Pausa</dt><dd><kbd>P</kbd> o <kbd>Esc</kbd></dd></div>
@@ -144,20 +148,19 @@
      <details id="moreKeys"><summary>Més controls</summary>
       <dl class="bindings">
        <div><dt>Córrer</dt><dd><kbd>Maj</kbd></dd></div>
-       <div><dt>Ajupir-se i arrossegar-se</dt><dd><kbd>C</kbd><kbd>X</kbd></dd></div>
+       <div><dt>Ajupir-se i arrossegar-se</dt><dd><kbd>Z</kbd><kbd>X</kbd></dd></div>
        <div><dt>Canviar de llum</dt><dd><kbd>L</kbd></dd></div>
-       <div><dt>Canviar l’amplada del feix</dt><dd><kbd>B</kbd> o clic dret</dd></div>
        <div><dt>Rellotge i brúixola</dt><dd><kbd>Y</kbd><kbd>V</kbd></dd></div>
        <div><dt>Fer una fotografia</dt><dd><kbd>K</kbd></dd></div>
        <div><dt>Deixar un senyal</dt><dd><kbd>1</kbd> – <kbd>4</kbd></dd></div>
        <div><dt>Seguir el fil o saltar l’escala</dt><dd><kbd>G</kbd></dd></div>
        <div><dt>Mostrar o amagar el minimapa</dt><dd><kbd>N</kbd></dd></div>
-       <div><dt>Amagar o recuperar la interfície</dt><dd><kbd>H</kbd></dd></div>
        <div><dt>Consultar els controls</dt><dd><kbd>?</kbd></dd></div>
       </dl>
      </details>
     </div>
-    <p id="touchIntro" class="note">Mou el comandament amb el polze esquerre i arrossega la vista amb el dret. Toca la llanterna per encendre o apagar la llum, i la motxilla per obrir l’equip. Toca el marc per ocultar els controls i la pantalla per tornar.</p>
+    <p id="touchIntro" class="note">Mou el comandament amb el polze esquerre i arrossega la vista amb el dret. Toca la llanterna per encendre o apagar la llum, i la motxilla per obrir l’equip. Toca el marc per ocultar els controls i la pantalla per tornar. A prop d’un patinet, toca «Pujar al patinet». Mou el comandament cap amunt per accelerar, cap avall per frenar i cap als costats per girar.</p>
+    <p class="note">En l’exploració lliure, trobaràs un patinet a la dreta, pocs metres després de començar. En baixar-ne, es quedarà aparcat. Els passos baixos i inundats s’han de fer a peu.</p>
     <h4>Preferències</h4>
     <label>Orientació<select id="orient"><option value="3">Descoberta i posició</option><option value="4">Descoberta sense posició</option><option value="0">Mapa complet i posició</option><option value="1">Mapa complet sense posició</option><option value="5">Només el meu croquis</option><option value="2">Sense ajudes</option></select></label>
     <p class="note">A mesura que camines es dibuixen les galeries. Amb la posició activada pots posar banderoles al plànol. Sense ajudes desapareixen també el fil del sostre i els indicadors. Amb R o Espai pots sortir quan siguis al peu d’una escala. Prem P per recuperar l’orientació des d’aquest menú.</p>

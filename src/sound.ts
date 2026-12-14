@@ -12,6 +12,8 @@ export class Sound {
   private tails:GainNode[]=[]
   private ghostBus?:GainNode
   private drone?:GainNode
+  private drive?:{motor:OscillatorNode,whine:GainNode,roll:GainNode,gravel:BiquadFilterNode}
+  private rolling=false
   private nextPool=0
   private nextRoom=0
   private poolPan=0
@@ -190,6 +192,28 @@ export class Sound {
     }
     noise.start(t,Math.random()*1.37,len)
    }
+  }
+  ride(speed:number){
+    const c=this.ctx
+    if(!c||!this.master||!this.noise||!this.rolling&&!speed)return
+    if(!this.drive){
+     const motor=c.createOscillator(),whine=c.createGain(),roll=c.createGain()
+     const source=c.createBufferSource(),gravel=c.createBiquadFilter()
+     motor.type='triangle';whine.gain.value=roll.gain.value=0
+     source.loop=true;source.buffer=this.noise
+     gravel.type='bandpass';gravel.Q.value=.72
+     motor.connect(whine);whine.connect(this.master)
+     source.connect(gravel);gravel.connect(roll);roll.connect(this.master)
+     motor.start();source.start()
+     this.drive={motor,whine,roll,gravel}
+    }
+    const {motor,whine,roll,gravel}=this.drive,t=c.currentTime
+    this.rolling=speed>0
+    const v=Math.min(1,speed/6.67)
+    motor.frequency.setTargetAtTime(82+v*272,t,.091)
+    whine.gain.setTargetAtTime(.017*Math.sqrt(v),t,.046)
+    gravel.frequency.setTargetAtTime(150+v*335,t,.08)
+    roll.gain.setTargetAtTime(.115*v,t,.052)
   }
   volume(value:number){
     if(this.ctx)this.master?.gain.setTargetAtTime(value,this.ctx.currentTime,.045)

@@ -27,7 +27,7 @@ const {pathToFileURL}=require('url')
  await shot('menu')
  for(const i of [5,6,8]){
    await hit('choose');await p.locator('#choices button').nth(i+1).click()
-   await key('h');await shot(i)
+   await key('c');await shot(i)
    await key('p')
  }
  assert.deepEqual(error,[])

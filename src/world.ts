@@ -1,3 +1,4 @@
+import {Vehicles} from './vehicle.ts'
 import {Hands} from './hands.ts'
 import {Moisture} from './moisture.ts'
 import {bottom} from './depth.ts'
@@ -914,6 +915,7 @@ export class World{
  }
  camera=new T.PerspectiveCamera(73,1,.038,39)
  lantern=new Lantern(this.camera)
+ vehicles=new Vehicles(this.scene,this.camera,this.lantern.body.matcap)
  hands=new Hands(this.camera,this.lantern.body.matcap)
  moisture=new Moisture(this.scene)
  air=new Air(this.scene,this.camera)
@@ -922,8 +924,6 @@ export class World{
  splash(p:P){ripple.value.set(p.x,p.z,performance.now()/1000)}
  renderer:T.WebGLRenderer
  quality=new Resolution()
- narrow=false
- private focus=0
  private lastLight=0
  private shadowEye=new T.Vector3(Infinity,0,0)
  private shadowAim=new T.Vector3()
@@ -1001,7 +1001,6 @@ export class World{
  render(light:boolean,strength:number){
   const camera=this.camera,p=camera.position
   const now=performance.now()/1000,dt=now-this.lastLight;this.lastLight=now
-  this.focus+=((this.narrow?1:0)-this.focus)*(1-Math.exp(-dt*12))
   if(dt>.25||this.lag.angleTo(camera.quaternion)>.64)this.lag.copy(camera.quaternion)
   this.lag.slerp(camera.quaternion,1-Math.exp(-dt*27))
   const fire=this.model===2,flood=this.model===1
@@ -1011,12 +1010,14 @@ export class World{
   this.ambient.intensity=.14+this.adapted*.17
   this.torch.color.setHex(fire?0xffab5b:flood?0xc2e1ff:0xfff8eb)
   this.bounce.color.setHex(fire?0xff9440:flood?0xffdfa0:0xfff5e5)
-  this.torch.angle=this.model?mix(1.33,.81,this.focus):mix(.79,.295,this.focus)
-  this.air.update(camera,this.model,light,this.lantern.group.visible,now,this.torch.angle)
-  for(const part of this.lantern.group.children)part.visible=!this.model
-  this.torch.penumbra=mix(.64,.39,this.focus)
+  this.torch.angle=this.model?1.33:.79
+  const showHand=this.lantern.group.visible&&!this.vehicles.riding
+  this.vehicles.draw(camera,light,dt,!this.lantern.group.visible)
+  this.air.update(camera,this.model,light,showHand,now,this.torch.angle)
+  for(const part of this.lantern.group.children)part.visible=showHand&&!this.model
+  this.torch.penumbra=.64
   this.lantern.update(camera,light,camera.rotation.z*2.33)
-  this.hands.update(camera,[this.lantern.group,this.air.hand,this.air.fire],this.model,this.lantern.group.visible,light,dt)
+  this.hands.update(camera,[this.lantern.group,this.air.hand,this.air.fire],this.model,showHand,light,dt)
   this.moisture.update(p,now,this.below)
   if(!this.below)for(const root of this.chunks.values())for(const mesh of root.children)if(mesh instanceof T.InstancedMesh&&(mesh.material===skullMat||mesh.geometry===boneTip||mesh.geometry===shaft)){
    if(!mesh.boundingSphere)mesh.computeBoundingSphere()
@@ -1039,8 +1040,8 @@ export class World{
   this.bounce.position.y-=.14
   this.ambient.groundColor.setHex(light?(this.below?0xad9a7b:0xc2aa92):0xabb4b6)
   waterTime.value=performance.now()*.001
-  this.torch.intensity=light?(fire?10:flood?18:32+22*this.focus)*strength*ember:0
-  this.bounce.intensity=light?(fire?4.7:flood?3.75:1.36-this.focus*.87)*strength*ember:.015
+  this.torch.intensity=light?(fire?10:flood?18:32)*strength*ember:0
+  this.bounce.intensity=light?(fire?4.7:flood?3.75:1.36)*strength*ember:.015
   const rank=(v:T.Vector3)=>v.distanceToSquared(p)*(1+2.35*clamp(-ta.subVectors(v,p).dot(tb)*.48))
   camera.getWorldDirection(tb)
   const sorted=(this.below?this.layer!.lights:lightPos).filter(t=>t.distanceToSquared(p)<200).sort((a,b)=>rank(a)-rank(b))

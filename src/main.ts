@@ -15,6 +15,7 @@ import {World} from './world.ts'
 import {Atlas} from './atlas.ts'
 import {Sound} from './sound.ts'
 import {at,sites,places,points,portals,portalPose,doors,dist,locate,closeBy,clamp,info,move,zone,types,P,yaw,tour,sections,total,on} from './level.ts'
+import {Scooters} from './scooter.ts'
 import {Practice} from './practice.ts'
 let lesson:Practice|null=null,surfaced=false
 const $=(s:string)=>document.getElementById(s)!
@@ -34,8 +35,9 @@ let immersive=false
 function immersion(v:boolean){
  immersive=v
  $('walk').classList.toggle('quiet',v)
- world.lantern.group.visible=!v
+ if(lesson)lesson.visibility(v)
 }
+function toggleHUD(){immersion(!immersive)}
 let touch=matchMedia('(pointer:coarse)').matches
 let state='home',returnTo='home',exists=false
 let p:P=at(10.96),angle=at(12).angle,pitch=-.04,light=true,step=0,passed=0,elapsed=0
@@ -48,6 +50,7 @@ let story:Mystery|null=null,otherStep=Infinity
 let survey=new Discovery(),atlasParent='home'
 function crosscut(){return store===normalKey||store===lostKey||!!expedition}
 function syncOrientation(){
+ syncRide()
  atlas.depth=depth;atlas.exhibits=exhibits;atlas.version++;atlas.access=crosscut()
  signs.below=depth.below
  world.showLayer(depth.below,crosscut(),expedition?.taken,fear&&ending===-1?found:-1)
@@ -72,10 +75,17 @@ const pad=(n:number)=>String(n).padStart(2,'0')
 const distance=(n:number)=>n<1000?Math.round(n)+' m':(n/1000).toFixed(2).replace('.',',')+' km'
 $('total').textContent=distance(total)
 const normalKey='elfilnegre-v1',pilotKey='elfilnegre-ossari',lostKey='elfilnegre-lost',storyKey='elfilnegre-misteri',fearKey='elfilnegre-presencia'
-let store=normalKey,pilot=false,direction=1,narrow=false
+let store=normalKey,pilot=false,direction=1
+let fleet=new Scooters()
+const available=()=>!lesson&&!depth.below&&!stairs&&[normalKey,lostKey,pilotKey].includes(store)
+function syncRide(){
+ world.vehicles.use(available()?fleet:undefined)
+ $('walk').classList.toggle('riding',fleet.riding)
+ world.torch.shadow.needsUpdate=true
+}
 function save(){
  if(!exists||lesson)return
- try{localStorage.setItem(store,JSON.stringify({surfaced,monitor:input('monitor').checked,depth:depth.save(),lastWell,exhibits,expedition:expedition??undefined,found,ending,fear:fear?.data,frequency:input('fear').value,field,lampModel,stance:body.stance,mystery:story?.data,survey:survey.serialize(),direction,narrow,reverb:input('reverb').value,p,angle,pitch,passed,elapsed,light,mode,seen:[...seen],stairs,track:track.slice(-6000),settings:['vol','power','sensitivity'].map(k=>input(k).value),bob:input('bob').checked,mini:input('showmini').checked,footVolume:input('steps').value}));$('saveWarning').hidden=true}catch{$('saveWarning').hidden=false}
+ try{localStorage.setItem(store,JSON.stringify({scooters:fleet.save(),surfaced,monitor:input('monitor').checked,depth:depth.save(),lastWell,exhibits,expedition:expedition??undefined,found,ending,fear:fear?.data,frequency:input('fear').value,field,lampModel,stance:body.stance,mystery:story?.data,survey:survey.serialize(),direction,reverb:input('reverb').value,p,angle,pitch,passed,elapsed,light,mode,seen:[...seen],stairs,track:track.slice(-6000),settings:['vol','power','sensitivity'].map(k=>input(k).value),bob:input('bob').checked,mini:input('showmini').checked,footVolume:input('steps').value}));$('saveWarning').hidden=true}catch{$('saveWarning').hidden=false}
 }
 function restore(){
  try{
@@ -85,6 +95,8 @@ function restore(){
   expedition=store===missionKey?Expedition.load(s.expedition):null
   watch=false;breath=transition=0;found=s.found??0;ending=s.ending??-1
   ;({p,angle,pitch,passed,elapsed,light,mode,track,stairs}=s)
+  fleet=Scooters.load(s.scooters)
+  if(!available()||surfaced)fleet.active=-1
   fear=store===fearKey?new Presence(s.fear):null
   input('fear').value=s.frequency??'1'
   field={...equipment(),...s.field}
@@ -95,7 +107,7 @@ function restore(){
   if(!s.survey&&mode===0)mode=3
   survey=Discovery.load(s.survey,track,depth.below?undefined:p)
   seen=new Set(s.seen);exists=true
-  narrow=!!s.narrow;direction=s.direction===-1?-1:1;input('reverb').value=s.reverb??'65'
+  direction=s.direction===-1?-1:1;input('reverb').value=s.reverb??'65'
   ;['vol','power','sensitivity'].forEach((k,i)=>input(k).value=s.settings[i])
   input('steps').value=s.footVolume??'35';input('bob').checked=s.bob;input('showmini').checked=s.mini??true
   auto=false;step=lookUntil=tipTimer=0;lastNote=-1
@@ -119,25 +131,9 @@ function resetMouse(){
  mouse=null
  edgeX=edgeY=0
 }
-// Pointer lock can be unavailable in embedded windows. The chosen input
-// mode also governs passive look and continuous turning at screen edges.
-let freeCursor=false
-function setCursor(free:boolean){
- freeCursor=free
- resetMouse()
- if(free&&immersive)immersion(false)
- $('walk').classList.toggle('free',free)
- $('cursorMode').setAttribute('aria-pressed',String(free))
- $('cursorText').textContent=free?'al túnel per mirar':'per alliberar el cursor'
- if(free){
-  locked=false
-  if(document.pointerLockElement===view)document.exitPointerLock()
- }else if(!touch)captureMouse()
-}
-function toggleCursor(){if(state==='walk'&&!touch)setCursor(!freeCursor)}
-button('cursorMode',toggleCursor)
+// When pointer lock is denied the canvas still accepts relative mouse look.
 function captureMouse(){
- if(freeCursor||state!=='walk'||document.pointerLockElement||!view.requestPointerLock)return
+ if(touch||state!=='walk'||document.pointerLockElement||!view.requestPointerLock)return
  // An embedded browser may reject the lock. Free mouse look is already
  // active on the canvas, including while permission is pending.
  try{view.requestPointerLock()?.catch(()=>{})}catch{}
@@ -146,9 +142,9 @@ document.addEventListener('pointerlockchange',()=>{
  const wasLocked=locked
  locked=document.pointerLockElement===view
  resetMouse()
- if(locked&&(state!=='walk'||freeCursor)){
+ if(locked&&(state!=='walk'||touch)){
   locked=false;document.exitPointerLock()
- }else if(!locked&&wasLocked&&state==='walk'&&!freeCursor)show('home')
+ }else if(!locked&&wasLocked&&state==='walk'&&!touch)show('home')
 })
 function clear(){
  resetMouse()
@@ -158,16 +154,16 @@ function clear(){
 function show(next:string){
  state=next
  world.quality.reset()
- if(next!=='walk')immersion(false)
+ view.classList.toggle('playing',next==='walk')
  for(const k of ['home','walk','popup','atlas'])$(k).hidden=k!==next
  clear()
  if(state!=='walk'){
   locked=false
   if(document.pointerLockElement===view)document.exitPointerLock()
+  fleet.stop();audio.ride(0)
   audio.volume(0);audio.stopPresence();save()
  }
  if(state==='home'){
-  freeCursor=false
   $('resume').hidden=!exists;$('start').className=exists?'link':'primary'
   $('pilot').querySelector('b')!.textContent=pilot?'Reiniciar la visita de l’ossari':'Visita de l’ossari'
   const sub=store!==normalKey
@@ -187,7 +183,7 @@ function show(next:string){
   $('plan').querySelector('span')!.textContent=mode===5?'Croquis':exists?'Plànol':'Plànol complet'
   $('bookOpen').hidden=!exists||mode===2
   $('paused').hidden=!exists;$('cover').hidden=exists
-  $('stat').textContent=distance(passed)+' caminats · '+seen.size+' de les 11 fites'
+  $('stat').textContent=distance(passed)+' recorreguts · '+seen.size+' de les 11 fites'
   if(pilot)$('stat').textContent='Ossari · '+[5,6,7,8].filter(i=>seen.has(i)).length+' de 4 fites'
   if(fear)$('stat').textContent='La presència · '+distance(passed)+' caminats'
   if(expedition)$('stat').textContent='El quadern vermell · '+clock(Math.ceil(expedition.left))+(expedition.iron?' · Una vida':'')
@@ -219,15 +215,16 @@ function play(){
  $('mini').hidden=$('interact').hidden=true
  $('area').textContent=$('subtitle').textContent=''
  show('walk')
- setCursor(!touch&&freeCursor)
+ captureMouse()
  lightButton()
- applyBeam()
  audio.init();audio.volume(fear&&elapsed<silentUntil?0:Number(input('vol').value)/100)
  lastSave=elapsed-4;lastStep=passed
 }
 function start(v:{x:number,z:number,angle:number},orient=mode,stair=false,keep=store===normalKey&&exists){
- surfaced=false
+ surfaced=false;immersion(false)
+ if(keep)fleet.park(p,angle)
  if(!keep){
+  fleet=new Scooters()
   depth=new Depth();exhibits=[];seen=new Set();field=equipment();survey=new Discovery()
  }else depth.below=false
  lastWell=0;found=0;ending=-1;watch=false;breath=transition=0
@@ -312,6 +309,7 @@ function chart(partial:boolean,pos=atlas.pos){
  if(pos&&partial)atlas.focus();else atlas.fit()
 }
 function toggle(){
+ if(fleet.riding)return
  if(depth.below||expedition||mode===2||mode===5||(story||fear)&&!stairs)return
  if(stairs){
   stairs.t=stairs.down?1:0;finishStairs()
@@ -334,7 +332,7 @@ function toggle(){
 function finishStairs(){
  if(!stairs)return
  const n=stairs.n,down=stairs.down;stairs=null;pitch=-.045
- if(down){const a=at(1.45);p={x:a.x,z:a.z};angle=a.angle;note('Denfert-Rochereau',2);return}
+ if(down){const a=at(1.45);p={x:a.x,z:a.z};angle=a.angle;syncRide();note('Denfert-Rochereau',2);return}
  const title=portals[n]
  auto=false
  if(store===normalKey||pilot){
@@ -347,12 +345,12 @@ function finishStairs(){
  exists=false
  try{localStorage.removeItem(store)}catch{}
  const done=store===lostKey||store===fearKey
- const report='Has caminat '+distance(passed)+' i has trobat una sortida en '+Math.floor(elapsed/60)+' min '+pad(Math.floor(elapsed%60))+' s.'
+ const report='Has recorregut '+distance(passed)+' i has trobat una sortida en '+Math.floor(elapsed/60)+' min '+pad(Math.floor(elapsed%60))+' s.'
  leaveSlot()
  if(done)popup('Has tornat a la superfície',title,'description',report,'Menú principal')
 }
 function beginMission(iron:boolean){
- store=missionKey;expedition=new Expedition(iron);lampModel=0;narrow=false
+ store=missionKey;expedition=new Expedition(iron);lampModel=0
  start(at(327.5),3);pitch=-.25
  note('Obre la caixa i busca el pou I.',4)
 }
@@ -447,8 +445,34 @@ function special(action=false){
  }
  return ''
 }
+function nearbyRide(){
+ if(!available()||fleet.riding)return -1
+ const i=fleet.nearest(p,angle)
+ if(i<0)return -1
+ // Face the scooter to board when it is parked beside another point of interest.
+ if((closeBy(p,sites).d<3.6||closeBy(p,doors).d<2.1||roomAt(p)||special())&&Math.cos(yaw(p,fleet.parked[i])-angle)<.58)return -1
+ return i
+}
+function changeRide(i:number){
+ if(fleet.riding){
+  const spot=fleet.park(p,angle)
+  if(spot&&dist(p,spot)>.3)angle=yaw(p,spot)
+  note('Patinet aparcat',1.8)
+ }else{
+  if(!fleet.mount(p,angle,i))return
+  const road=locate(p).s,a=yaw(road.a,road.b)
+  angle=Math.cos(a-angle)<0?a+Math.PI:a
+  if(touch)note('Amunt per accelerar · Avall per frenar',3.3)
+  else note('Patinet elèctric',1.4)
+ }
+ auto=false;watch=false;step=0;pitch=fleet.riding?-.11:-.33;lastStep=passed
+ body.reset(p);world.hands.reset()
+ syncRide();audio.ride(0);audio.click();save()
+}
 function interact(){
  if(lesson)return
+ const scooter=nearbyRide()
+ if(fleet.riding||scooter>=0){changeRide(scooter);return}
  if(stairs){toggle();return}
  if(special(true)||depth.below)return
  const d=closeBy(p,doors),s=closeBy(p,sites)
@@ -460,7 +484,7 @@ function interact(){
   if(expedition){note('L’expedició es completa als pous de la galeria XVII.');return}
   survey.exits.add(d.index)
   auto=false;stairs={n:d.index,t:1,down:false,look:0};pitch=-.04
-  p={...doors[d.index]};note('Avança per pujar a la superfície.',3)
+  p={...doors[d.index]};syncRide();note('Avança per pujar a la superfície.',3)
  }else if(story&&s.d<3.6&&s.index>=5&&s.index<=8){
   examine(story,s.index)
  }else if(mode!==2&&s.d<3.6){
@@ -468,12 +492,12 @@ function interact(){
  }
 }
 function leaveSlot(){
- lesson=null;surfaced=false
+ lesson=null;surfaced=false;immersion(false)
  resetPresence();fear=null;expedition=null;depth=new Depth();exhibits=[];found=0;ending=-1;watch=false
  world.moisture.reset();world.hands.reset()
  story=null;otherStep=Infinity
  pilot=false;store=normalKey;auto=false;exists=false
- if(!restore()){field=equipment();body.reset(at(11));lampModel=0;mode=3;survey=new Discovery();p=at(11);track=[];seen.clear();passed=elapsed=0;light=true;stairs=null;narrow=false}
+ if(!restore()){fleet=new Scooters();field=equipment();body.reset(at(11));lampModel=0;mode=3;survey=new Discovery();p=at(11);track=[];seen.clear();passed=elapsed=0;light=true;stairs=null}
  syncOrientation();show('home');preview()
 }
 button('leave',leaveSlot)
@@ -599,12 +623,6 @@ restartable('pilot',pilotKey,()=>{
  const a=at(lower);start({...a,angle:yaw(a,at(lower+3.4))},mode)
  if(mode!==2)note(touch?'150 m · Toca «Seguir el fil»':'150 m · Prem G per seguir el fil.',4)
 })
-function applyBeam(){
- world.narrow=narrow
- const f=$('beamWidth'),title=(narrow?'Obrir el feix':'Concentrar el feix')+' (B)'
- f.classList.toggle('on',narrow);f.setAttribute('aria-pressed',String(narrow))
- f.setAttribute('aria-label',title);f.title=title
-}
 function journal(){
  if(!exists||mode===2)return
  const prev=state==='popup'?returnTo:state
@@ -656,7 +674,7 @@ function mark(kind:number){
 }
 function kit(){
  if(state!=='walk')return
- if(lesson&&(touch||freeCursor))lesson.opened=true
+ if(lesson)lesson.opened=true
  popup(lesson?'Pràctica  /  Prem «Tornar» per continuar':'Expedició','Equip','kit')
  $('pack').hidden=!expedition
  if(expedition){
@@ -669,11 +687,12 @@ function kit(){
   input('refill').disabled=!e.cells||e.charge[lampModel]>=100
   input('drink').disabled=!e.water||!e.fatigue
  }
+ $('watch').hidden=fleet.riding
  $('watch').textContent=(watch?'Abaixar el braç':'Mirar el rellotge')+(touch?'':'  ·  Y')
  $('navigation').hidden=mode===2||!!stairs
  for(const [id,on] of [['needle',field.compass],['crawl',body.stance===2],['squat',body.stance===1],['leftLean',body.lean===-1],['rightLean',body.lean===1]] as const){
   $(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on))
-  ;($(id) as HTMLButtonElement).disabled=!!stairs
+  ;($(id) as HTMLButtonElement).disabled=!!stairs||fleet.riding&&id!=='needle'
  }
  $('lights').querySelectorAll('button').forEach((el,i)=>{el.hidden=!!expedition&&i===2;el.classList.toggle('on',lampModel===i)})
  ;($('undoMark') as HTMLButtonElement).disabled=!field.marks.length
@@ -689,18 +708,14 @@ function canLight(n=lampModel){return !expedition||expedition.charge[n]>0}
 function equip(n:number){
  if(expedition&&n>1)return
  if(lampModel!==n)world.hands.change()
- lampModel=world.model=n;light=canLight();narrow=false;applyBeam();note(lights[n]+(light?'':' · Pila esgotada'),1.6)
+ lampModel=world.model=n;light=canLight();note(lights[n]+(light?'':' · Pila esgotada'),1.6)
 }
 function posture(n:number){
+ if(fleet.riding){note('Baixa del patinet per canviar de postura.');return}
  if(stairs)return
  auto=false;body.stance=body.stance===n?0:n
  note(['Dret','Ajupit','A terra'][body.stance],1)
 }
-function focusBeam(){
- narrow=!narrow;applyBeam();light=canLight()
- note(narrow?'Feix concentrat':'Feix ample',1.25)
-}
-button('beamWidth',focusBeam)
 view.oncontextmenu=e=>e.preventDefault()
 function lightButton(){
  const b=$('torch')
@@ -719,7 +734,7 @@ function torch(){
  if(!canLight())note('Pila esgotada · Obre l’equip per canviar-la')
  audio.click()
 }
-button('hide',()=>immersion(true));button('torch',torch);button('interact',interact);button('guide',toggle)
+button('hide',toggleHUD);button('torch',torch);button('interact',interact);button('guide',toggle)
 function restartable(id:string,key:string,go:()=>void){
  button(id,()=>{
   if(store!==key||!exists){go();return}
@@ -731,13 +746,13 @@ function restartable(id:string,key:string,go:()=>void){
 restartable('start',normalKey,()=>start(at(11.1),mode,false,false))
 button('practice',()=>{
  if(exists){save();if(!$('saveWarning').hidden)return}
- lesson=new Practice();store='practice';lampModel=0;narrow=false
+ lesson=new Practice();store='practice';lampModel=0
  start(at(11.1),3)
 })
 function train(delta:number,ds:number){
  if(!lesson)return
- lesson.tick(delta,ds,angleDelta(at(11.1).angle,angle),freeCursor,touch)
- const {hint,count,total}=lesson.next(touch,freeCursor)
+ lesson.tick(delta,ds,angleDelta(at(11.1).angle,angle))
+ const {hint,count,total}=lesson.next(touch)
  if(!hint||lesson.left<=0){
   leaveSlot()
   popup('Pràctica  /  '+count+' de '+total,'Pràctica acabada','description',
@@ -763,7 +778,7 @@ function controls(){
  miniOption()
  popup(state==='walk'?'Joc en pausa':'El fil negre','Controls i opcions','options','',state==='walk'?'Tornar al joc':'Tornar')
 }
-button('settings',controls);button('help',controls)
+button('settings',controls)
 button('close',back);button('back',back);button('map',map);button('plan',map)
 button('pin',()=>{
  if(!exists||!positioned(mode)||state!=='atlas')return
@@ -818,6 +833,12 @@ group('Dos nivells · Ficció')
 pick('Pous de la galeria XVII','Nivell inferior',()=>start(at(330)))
 group('Patrimoni · Posicions aproximades')
 museum.forEach(({p,title})=>pick(title,'Ossari',()=>{start(exhibitView(p));pitch=-.29;save()}))
+group('Mobilitat · Exploració lliure')
+pick('Trobar un patinet elèctric','A peu',()=>{
+ if(fleet.riding)fleet.park(p,angle)
+ const v=fleet.approach()
+ start(v);pitch=-.29;save()
+})
 button('choose',()=>popup(exists?'Conserva el quadern i el plànol':'Nova partida','Punt de partida','choices'))
 function look(x:number,y:number,coarse=false){
  if(!x&&!y)return
@@ -837,8 +858,9 @@ document.addEventListener('pointerdown',e=>{
  touch=next
  if(state!=='walk')return
  $('walk').classList.toggle('touch',touch)
+ if(!touch)captureMouse()
  if(touch){
-  setCursor(false)
+  resetMouse()
   if(document.pointerLockElement===view){locked=false;document.exitPointerLock()}
  }
 },true)
@@ -868,7 +890,7 @@ $('walk').querySelectorAll('button').forEach(control=>{
 view.onpointerdown=e=>{
  if(state!=='walk')return
  if(e.pointerType==='mouse'){
-  if(e.button===2&&!freeCursor){e.preventDefault();focusBeam()}
+  if(e.button===0)captureMouse()
   return
  }
  if(document.pointerLockElement)return
@@ -876,9 +898,6 @@ view.onpointerdown=e=>{
  resetMouse()
  lookId=e.pointerId;ox=e.clientX;oy=e.clientY;view.setPointerCapture(lookId)
 }
-// Switch on click, after the button is released, so unlocking cannot
-// accidentally activate a control under the restored pointer.
-view.onclick=e=>{if(e.button===0&&!touch)toggleCursor()}
 view.onpointermove=e=>{
  if(state!=='walk'||document.pointerLockElement||lookId!==e.pointerId)return
  look(e.clientX-ox,e.clientY-oy,true);ox=e.clientX;oy=e.clientY
@@ -886,7 +905,7 @@ view.onpointermove=e=>{
 view.onlostpointercapture=e=>{if(lookId===e.pointerId)lookId=-1}
 view.onmouseleave=resetMouse
 document.addEventListener('mousemove',e=>{
- if(state!=='walk'||freeCursor)return
+ if(state!=='walk'||touch)return
  if(document.pointerLockElement===view){look(e.movementX,e.movementY);return}
  if(e.target!==view||lookId!==-1||(e as MouseEvent & {sourceCapabilities?:{firesTouchEvents:boolean}}).sourceCapabilities?.firesTouchEvents){
   resetMouse();return
@@ -924,7 +943,6 @@ window.onkeydown=e=>{
  }
  if(state==='walk'&&e.code==='Tab'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!touch){
   e.preventDefault()
-  if(!e.repeat)toggleCursor()
   return
  }
  if(e.repeat)return
@@ -941,19 +959,15 @@ window.onkeydown=e=>{
  if(e.code==='KeyQ'||e.code==='KeyE')body.lean=0
  if(e.code==='KeyP')show('home')
  if(e.code==='KeyT'||e.code==='KeyI')kit()
- if(e.code==='KeyY')watch=!watch
+ if(e.code==='KeyY'&&!fleet.riding)watch=!watch
  if(e.code==='KeyK')photo()
  if(e.code==='KeyV')compass()
  if(/^Digit[1-4]$/.test(e.code))mark(+e.code.slice(5)-1)
  if(e.code==='KeyF')torch()
  if(e.code==='KeyL')equip((lampModel+1)%(expedition?2:3))
- if(e.code==='KeyC')posture(1)
+ if(e.code==='KeyZ')posture(1)
  if(e.code==='KeyX')posture(2)
- if(e.code==='KeyB')focusBeam()
- if(e.code==='KeyH'&&!lesson){
-  if(freeCursor)setCursor(false)
-  immersion(!immersive)
- }
+ if(e.code==='KeyC'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleHUD()
  if(mode!==2&&e.code==='KeyN')input('showmini').checked=!input('showmini').checked
  if(e.code==='KeyG'&&!lesson)toggle()
  if(e.code==='KeyR'||e.code==='Space'){e.preventDefault();interact()}
@@ -973,7 +987,7 @@ function update(dt:number){
  world.hands.show=watch
  world.hands.energy=expedition?.charge[lampModel]??-1
  if(transition>0){transition=Math.max(0,transition-dt);$('veil').style.opacity=String(Math.min(1,transition*2.7))}
- if(!freeCursor&&(edgeX||edgeY)&&!document.pointerLockElement){
+ if(!touch&&(edgeX||edgeY)&&!document.pointerLockElement){
   const n=dt*780*clamp((elapsed-edgeStart-.12)/.23)
   look(edgeX*n,edgeY*n*.76)
  }
@@ -987,7 +1001,7 @@ function update(dt:number){
   stairs.t=clamp(stairs.t+dt*clamp(f,-1,1)*(stairs.down?1:-1)*(key('ShiftLeft')?6:3.25)/n)
   ds=Math.abs(old-stairs.t)*n*.33
   if(stairs.down?stairs.t>=1:stairs.t<=0){finishStairs();return}
-  if(!stairs.down&&stairs.t===1&&f<-.1){stairs=null;note('Has tornat a la galeria.');return}
+  if(!stairs.down&&stairs.t===1&&f<-.1){stairs=null;syncRide();note('Has tornat a la galeria.');return}
   if(stairs.down&&stairs.t===0&&f<-.1){show('home');return}
   world.stair(stairs.t,n,stairs.down,stairs.look,pitch,light,+input('power').value/100)
  }else{
@@ -997,8 +1011,12 @@ function update(dt:number){
   const len=Math.max(1,Math.hypot(f,strafe))
   const speed=dt*rate/len*(!depth.below&&s.s.k===3?.64:1)
   if(len>1.01||Math.abs(f)>.09||Math.abs(strafe)>.09)auto=false
-  angle+=turn*dt*1.78
-  if(auto){
+  if(fleet.riding){
+   const drive=fleet.drive(p,angle,f,strafe+turn,dt)
+   angle=drive.angle
+   if(drive.warning&&elapsed>=tipTimer)note(drive.warning,2)
+  }else angle+=turn*dt*1.78
+  if(auto&&!fleet.riding){
    const walk=guided(along,pilot?direction:1,dt,rate,pilot)
    along=walk.next;p={x:walk.pos.x,z:walk.pos.z}
    if(elapsed>=lookUntil){
@@ -1010,7 +1028,7 @@ function update(dt:number){
     if(pilot){direction=-direction;note(direction===-1?'Fi del tram · Pots fer el camí de tornada.':'Has tornat a la pedrera.',3.5)}
     else note('Has arribat a l’escala de sortida.')
    }
-  }else if(f||strafe){
+  }else if(!fleet.riding&&(f||strafe)){
    if(depth.below)moveBelow(p,(Math.sin(angle)*f+Math.cos(angle)*strafe)*speed,(-Math.cos(angle)*f+Math.sin(angle)*strafe)*speed)
    else if(!walk(p,(Math.sin(angle)*f+Math.cos(angle)*strafe)*speed,(-Math.cos(angle)*f+Math.sin(angle)*strafe)*speed,body.stance)){
     note(touch?'Equip · Arrossega’t per passar':'Prem X per arrossegar-te',1.8)
@@ -1020,7 +1038,7 @@ function update(dt:number){
   if(fear&&ending!==0)presence(fear,dt,ds)
   if(expedition){
    const was=light,e=expedition
-   light=e.tick(dt,ds/dt,light,lampModel,narrow)
+   light=e.tick(dt,ds/dt,light,lampModel)
    if(was&&!light)note('Pila esgotada · Canvia de llum o obre la motxilla.',4)
    if(e.left<=0){report(false);return}
    if(elapsed>=breath&&e.fatigue>.18){audio.exhale(e.fatigue);breath=elapsed+2.7-e.fatigue*1.61}
@@ -1032,9 +1050,13 @@ function update(dt:number){
   if(track.length>6200)track.splice(0,200)
   if(!track.length||dist(p,track[track.length-1])>.92)track.push({x:p.x,z:p.z})
   }
-  const target=input('bob').checked&&ds>.0001?(pilot?.015:.022)*Math.sin(passed*8.6):0
+  const target=input('bob').checked&&ds>.0001?fleet.riding?.0035*Math.sin(passed*10):(pilot?.015:.022)*Math.sin(passed*8.6):0
   step+=(target-step)*Math.min(1,dt*14)
-  const viewPose=body.view(p,angle,dt,key('KeyE')-key('KeyQ'),depth.below)
+  const viewPose=body.view(p,angle,dt,fleet.riding?0:key('KeyE')-key('KeyQ'),depth.below)
+  if(fleet.riding){
+   viewPose.height+=.095
+   viewPose.roll-=fleet.steer*fleet.speed*.011
+  }
   world.draw(viewPose.p,angle,pitch,light,step,+input('power').value/100,viewPose.height,viewPose.roll)
  }
  passed+=ds
@@ -1043,7 +1065,8 @@ function update(dt:number){
  audio.place(elapsed,proximity,depth.below?damp(p)*.6:local.pool,depth.below?.74:local.stone,local.alcove,Math.sin(yaw(p,well)-angle),+input('reverb').value/100)
  const speed=ds/Math.max(.001,dt)
  const stride=stairs?.34:.735+.24*clamp((speed-1.72)/2)
- if(ds>0&&passed-lastStep>=stride){
+ audio.ride(fleet.riding?speed:0)
+ if(!fleet.riding&&ds>0&&passed-lastStep>=stride){
   lastStep=passed
   const wet=!depth.below&&s.s.k===3&&locate(p,tour).d>2.36
   if(!stairs&&!wet&&(depth.below?damp(p)>.3:s.s.k===2||s.s.k===0))world.moisture.print(p,angle,depth.below)
@@ -1101,6 +1124,12 @@ function update(dt:number){
  }
  const task=special()
  if(task){$('interact').hidden=false;$('interact').textContent=(touch?'':'[R]  ')+task}
+ const vehicle=nearbyRide()
+ if(fleet.riding||vehicle>=0){
+  $('interact').hidden=false
+  $('interact').textContent=(touch?'':'[R]  ')+(fleet.riding?'Baixar del patinet':'Pujar al patinet')
+  if(fleet.riding)$('guide').hidden=true
+ }
  if(mode===2){$('interact').hidden=false;$('interact').textContent=touch?'Acció':'R'}
  if(tipTimer<elapsed)$('tip').textContent=''
  if(elapsed-lastSave>5){lastSave=elapsed;save()}

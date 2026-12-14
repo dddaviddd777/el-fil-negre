@@ -38,9 +38,9 @@ export class Expedition{
  }
  drink(){if(!this.water||this.fatigue<=0)return false;this.water--;this.fatigue=0;this.winded=false;return true}
  refill(n:number){if(!this.cells||!(this.charge[n]<100))return false;this.cells--;this.charge[n]=100;return true}
- tick(dt:number,speed:number,lit:boolean,n:number,focus:boolean){
+ tick(dt:number,speed:number,lit:boolean,n:number){
   this.left=Math.max(0,this.left-dt)
-  if(lit)this.charge[n]=Math.max(0,this.charge[n]-dt*(n===1?.79:.46)*(focus?1.55:1))
+  if(lit)this.charge[n]=Math.max(0,this.charge[n]-dt*(n===1?.79:.46))
   this.fatigue=clamp(this.fatigue+dt*(speed>2.32?.074:speed>.04?-.037:-.096))
   if(this.fatigue>=1)this.winded=true
   if(this.fatigue<.32)this.winded=false

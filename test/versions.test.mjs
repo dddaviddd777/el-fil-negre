@@ -48,7 +48,7 @@ test('240 expedicions a diferents freqüències, amb desament, retorn pels dos p
    for(let it=0;dist(p,q)>.01;it++){
     const v=e.winded?1.72:n%3?3.7:1.72,f=Math.min(1,dt*v/dist(p,q))
     moveBelow(p,(q.x-p.x)*f,(q.z-p.z)*f)
-    assert.ok(e.tick(dt,v,true,n%2,!!(n%3)))
+    assert.ok(e.tick(dt,v,true,n%2))
     assert.ok(it<3500)
    }
    if(i===-7){
@@ -62,11 +62,12 @@ test('240 expedicions a diferents freqüències, amb desament, retorn pels dos p
 })
 test('Sense llum no hi ha consum. Cada llum té la seva pròpia pila. Els recursos són finits',()=>{
  const e=new Expedition(true)
- assert.equal(e.tick(320,0,false,0,true),false);assert.equal(e.charge[0],100)
- assert.equal(e.tick(150,3.7,true,0,true),false);assert.equal(e.charge[1],100)
+ assert.equal(e.tick(320,0,false,0),false);assert.equal(e.charge[0],100)
+ assert.equal(e.tick(150,3.7,true,0),true);assert.equal(e.charge[0],31);assert.equal(e.charge[1],100)
+ assert.equal(e.tick(68,3.7,true,0),false);assert.equal(e.charge[0],0)
  assert.ok(e.winded&&e.drink()&&!e.winded&&!e.drink())
  assert.equal(e.refill(0),false);e.collect(1);assert.ok(e.refill(0)&&!e.refill(1))
- assert.equal(e.tick(300,0,true,1,false),false);assert.equal(e.left,0)
+ assert.equal(e.tick(300,0,true,1),false);assert.equal(e.left,0)
 })
 test('Un gir desplaça la font a la cantonada i un salt de posició trenca la propagació',()=>{
  const path=Array.from({length:6},(_,i)=>({x:5-i,z:-2})).concat([{x:0,z:-1}])

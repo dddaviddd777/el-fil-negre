@@ -6,11 +6,21 @@
 
 Escaneja el codi amb la càmera del mòbil o obre l’enllaç a l’ordinador. El navegador ha de ser compatible amb WebGL 2. Per començar, tria **Practicar els controls** o **Visita de l’ossari**. La partida es desa en aquest navegador i dispositiu. Si canvies de mòbil o d’ordinador, començaràs amb un quadern diferent.
 
-- A l’ordinador, camina amb **WASD** i mira al voltant amb el ratolí. **F** controla la llanterna i **Tab** allibera el cursor.
+- A l’ordinador, camina amb **WASD** i mira al voltant amb el ratolí. **F** controla la llanterna i **C** mostra o amaga els controls.
 - Al mòbil, camina amb el polze esquerre i arrossega la vista amb el dret. Toca la llanterna per canviar la llum.
 - Per jugar sense connexió, obre el joc amb xarxa i espera el missatge **Disponible sense connexió** a **Controls i opcions**.
 
 Joc d’exploració en primera persona en català. La partida és local i no necessita cap compte. L’objectiu és sortir a la superfície. També pots caminar sense cap límit de temps i examinar les onze fites del quadern.
+
+## Edició 0.17.0 · Els patinets de la pedrera
+
+A **Explorar les galeries**, camina uns cinc metres per l’avinguda de Montsouris. Veuràs un patinet a la dreta. Si vols anar a buscar-lo més endavant, obre **Triar punt de partida → Trobar un patinet elèctric**. Aquesta opció et porta a prop del primer patinet, fins i tot si l’has aparcat en un altre lloc.
+
+- Acosta-t’hi i prem **R** per pujar-hi. Accelera amb **W**, frena amb **S** i gira amb el ratolí o amb **A / D**. El velocímetre arriba als 24 km/h. En deixar anar l’accelerador, perds velocitat progressivament.
+- Al mòbil, toca **Pujar al patinet**. Mou el comandament cap amunt per accelerar, cap avall per frenar i cap als costats per girar.
+- Prem **R** o toca **Baixar del patinet** per aparcar-lo. El joc en desa la posició. Si surts mentre el condueixes, quan tornis estaràs al manillar amb el motor aturat.
+- Hi ha 18 patinets a les galeries del nivell superior, repartits entre el recorregut del museu i els accessos virtuals. Els trobaràs durant l’exploració lliure, la visita de l’ossari i el mode sense ajudes. Els passos baixos i inundats, les escales i la galeria XVII es fan a peu. La pràctica i els reptes narratius es mantenen a peu.
+- Els controls apareixen en començar l’exploració. Amb **C** els pots amagar o recuperar sense interrompre la partida. Per ajupir-te prem **Z**. La llanterna conserva el feix normal.
 
 ## Edició 0.16.1 · Càrrega al navegador
 
@@ -20,7 +30,7 @@ El joc mostra el progrés mentre descarrega les textures i obre el menú quan le
 
 - **0.14 · Practicar els controls** ofereix fins a un minut de pràctica a l’entrada, amb instruccions de teclat i ratolí o tàctils. Pots sortir-ne des de la pausa. El temps s’atura als menús. Les proves no modifiquen la partida que tenies desada.
 - **0.14 · Quadern de camp** conserva notes, fotos, croquis, senyals, banderoles, fites i trams descoberts en tornar a la superfície durant l’exploració lliure o la visita de l’ossari. **Tornar a baixar** inicia una caminada nova amb el mateix quadern. **Tornar a començar** demana confirmació. Amb **Triar punt de partida** canvies de lloc, reinicies el rastre del passeig i conserves les descobertes.
-- **0.15 · Els 150 metres** incorporen la llinda desgastada, la placa dels Innocents en cinc línies, ossos de relleu variable, envelliment del brocal i de la barana, i canvis de ressò. A les fites 06 a 09, **J** separa els elements documentats, les estimacions i la ficció. Per observar els tres enquadraments, tria les fites 06, 07 i 09. Prem H per amagar la interfície i mantenir el feix. Les fonts de cada fita figuren a l’apartat de la visita curta.
+- **0.15 · Els 150 metres** incorporen la llinda desgastada, la placa dels Innocents en cinc línies, ossos de relleu variable, envelliment del brocal i de la barana, i canvis de ressò. A les fites 06 a 09, **J** separa els elements documentats, les estimacions i la ficció. Per observar els tres enquadraments, tria les fites 06, 07 i 09. Prem C per amagar la interfície i mantenir el feix. Les fonts de cada fita figuren a l’apartat de la visita curta.
 - **0.16 · Rendiment i connexió** ajusta el detall segons la distància, reutilitza reflexos quan la càmera està quieta i redueix la resolució si la mitjana sostinguda baixa de 30 fotogrames per segon. A **Controls i opcions**, activa el comptador i comprova l’estat de la descàrrega. La versió web mostra **Instal·lar el joc** quan el navegador ho ofereix. Després d’una primera descàrrega completa, torna a obrir la mateixa adreça per jugar sense xarxa.
 - Quan hi ha una nova edició preparada, el menú ofereix **Desar i actualitzar**. La 0.13.1 encara no tenia aquest botó. En passar d’aquesta edició a la 0.16.0, deixa acabar la descàrrega i tanca totes les pestanyes del joc abans de tornar-lo a obrir. Mantén el mateix perfil, adreça i port per conservar els desaments. El fitxer independent no necessita instal·lació ni es pot actualitzar automàticament.
 
@@ -29,7 +39,7 @@ El joc mostra el progrés mentre descarrega les textures i obre el menú quan le
 La branca `main` conté el projecte. Cada canvi a `main` executa les proves i compila la PWA. La publicació és manual per poder provar els canvis abans d’actualitzar l’enllaç públic.
 
 1. Revisa la versió de `package.json`, `package-lock.json` i `public/index.html`. Fes les comprovacions locals i envia els canvis a `main`.
-2. Identifica el canvi validat amb una etiqueta com `v0.16.0`.
+2. Identifica el canvi validat amb una etiqueta com `v0.17.0`.
 3. A **Actions → El fil negre · GitHub Pages → Run workflow**, selecciona `main`. El procés torna a fer les proves i publica el contingut de `dist` si han passat.
 4. Comprova l’enllaç del joc i la represa de la partida. Si tens una versió anterior oberta, tria **Desar i actualitzar** al menú quan aparegui l’opció.
 
@@ -43,23 +53,24 @@ Una vegada compilat el joc, executa `npm run check` i `npm test`. Per a les prov
 | Visita d’anada i tornada amb les quatre fites | `node --experimental-strip-types test/ossuary.cjs long` |
 | So de les passes i retorn del so | `node test/acoustics.cjs` |
 | Controls i orientació | `node test/controls.cjs` |
+| Conducció, frenada, aparcament i represa | `node --experimental-strip-types test/scooter.cjs` i `node --experimental-strip-types test/scooter.cjs touch` |
 | Requisits d’instal·lació i manifest del joc | `node test/install.cjs` |
 | Sortida i represa sense xarxa | `node test/browser.cjs` |
-| Actualització des del menú, represa i càrrega sense xarxa | `node test/upgrade.cjs`. Per provar també la migració, indica amb `OLD_DIST` la carpeta dist de la 0.13.1 o la 0.16.0 |
+| Actualització des del menú, represa i càrrega sense xarxa | `node test/upgrade.cjs`. Per provar també la migració, indica amb `OLD_DIST` la carpeta dist de la 0.13.1, la 0.16.0 o la 0.16.1 |
 | Fites il·luminades i canvi d’orientació | `node --experimental-strip-types test/performance.cjs touch` |
 | Enquadraments fixos | `node --experimental-strip-types test/views.cjs`. La variable `SHOTS` indica on desar les captures |
 
 La simulació tàctil utilitza la gràfica de l’ordinador. El rendiment i la instal·lació en un telèfon real s’han de comprovar a part.
 
-## Edició 0.13.1 · Controls d’ordinador
+## Controls d’ordinador
 
-Mou el ratolí per mirar al voltant. **Tab o un clic esquerre al túnel** alliberen el cursor perquè puguis prémer els botons sense girar la càmera. Per tornar a mirar, torna a prémer Tab o fes clic al túnel. Amb el cursor lliure el joc continua en marxa. **P** posa la partida en pausa.
+Mou el ratolí per mirar al voltant sense prémer cap botó. Durant la partida, el ratolí controla la càmera. Per fer servir el cursor, prem **P** o **Esc** i torna al menú. Quan reprenguis la partida, el ratolí tornarà a controlar la càmera.
 
 - **W / S** per avançar i retrocedir. **A / D** per caminar a l’esquerra i la dreta.
 - Mantén **Q / E** per treure el cap a l’esquerra o la dreta sense moure els peus.
 - **R o Espai** per fer l’acció indicada al centre de la pantalla.
 - **F** encén o apaga la llum. El botó de la llanterna també mostra l’acció disponible.
-- **?** obre la guia i posa el joc en pausa. **H** amaga o recupera la interfície.
+- **?** obre la guia i posa el joc en pausa. **C** amaga o recupera els controls.
 
 ## Edició 0.13 · El quadern vermell i Torn 17
 
@@ -81,11 +92,11 @@ Tria **El quadern vermell** al menú. L’expedició comença a tocar del pou I.
 | Alternar les dues llums | L | Motxilla → Il·luminació |
 | Córrer | Maj mentre avances | Desplaça el comandament fins a la vora durant l’expedició |
 
-La llanterna i el llum de mina consumeixen piles separades. Concentrar el feix gasta més energia. Apagar-lo estalvia càrrega. La fatiga limita la cursa i augmenta el ritme respiratori. Recupera’t caminant, aturant-te o bevent aigua. Sense temps, el rescat et retorna al darrer pou amb els objectes, dues piles carregades i el mapa. **Una sola vida** esborra aquesta expedició quan s’esgota el temps. Reiniciar des de la pausa també substitueix la partida de l’expedició.
+La llanterna i el llum de mina consumeixen piles separades. Apagar la llum estalvia càrrega. La fatiga limita la cursa i augmenta el ritme respiratori. Recupera’t caminant, aturant-te o bevent aigua. Sense temps, el rescat et retorna al darrer pou amb els objectes, dues piles carregades i el mapa. **Una sola vida** esborra aquesta expedició quan s’esgota el temps. Reiniciar des de la pausa també substitueix la partida de l’expedició.
 
 ### 0.11 · Primera persona
 
-Guants, mànigues i rellotge modelats en 3D. S’han animat el canvi de llum i el gest de recollir objectes. H amaga la interfície i els braços. La pedra combina les fotografies originals d’1K amb una capa de gra procedural de 2.048 × 2.048, reflexos variables i condensació. La llum rebotada és aproximada. Hi ha gotes de sostre i empremtes temporals en trams de terra humida.
+Guants, mànigues i rellotge modelats en 3D. S’han animat el canvi de llum i el gest de recollir objectes. La pedra combina les fotografies originals d’1K amb una capa de gra procedural de 2.048 × 2.048, reflexos variables i condensació. La llum rebotada és aproximada. Hi ha gotes de sostre i empremtes temporals en trams de terra humida.
 
 ### 0.12 · Dues plantes
 
@@ -105,7 +116,7 @@ Aquesta entrega integra la 0.7, la 0.8 i la 0.9. Obre **Explorar les galeries** 
 
 ### 0.7 · Llum i ambientació
 
-**L** alterna la llanterna de mà, el llum de mina i la torxa de foc. F encén i apaga la font triada. B o el botó dret canvien l’obertura del feix. Al mòbil obre la maleta d’**Equip** i tria la llum. La torxa oscil·la i il·lumina l’entorn amb tons càlids. El llum de mina reparteix llum freda. Quan apagues la llum, l’exposició s’adapta gradualment. La pols es mou per l’espai i les passes a les zones inundades produeixen ones.
+**L** alterna la llanterna de mà, el llum de mina i la torxa de foc. F encén i apaga la font triada. Al mòbil obre la maleta d’**Equip** i tria la llum. La torxa oscil·la i il·lumina l’entorn amb tons càlids. El llum de mina reparteix llum freda. Quan apagues la llum, l’exposició s’adapta gradualment. La pols es mou per l’espai i les passes a les zones inundades produeixen ones.
 
 La visita d’1.500 m té reforços i volta de pedra, travesses i rails al taller, una rampa a les pedreres baixes, fileres variades de cranis i ossos i rastres de calç i humitat. S’ha revisat el text de la placa de les Tulleries a partir de la [fotografia de la fita de la Revolució del fullet del museu](https://catacombes.paris.fr/sites/default/files/2018-12/pm_catacombes_depliant_gb.pdf#page=2). Les posicions i les mides del mobiliari són interpretacions. La xarxa es manté en 18,26 km virtuals.
 
@@ -115,7 +126,7 @@ Prem **T** o toca la maleta mentre camines. En una pantalla tàctil, torna a pr�
 
 | Acció | Tecla | Com funciona |
 |---|---|---|
-| Ajupir-se | C | Redueix l’altura i la velocitat. |
+| Ajupir-se | Z | Redueix l’altura i la velocitat. |
 | Arrossegar-se | X | Permet passar per sota dels blocs. Torna a prémer X quan hagis sortit. |
 | Treure el cap | Q o E | Mantén premuda la tecla. A Equip pots deixar la inclinació activada. |
 | Dibuixar amb guix | 1, 2, 3 | Mira de prop una paret per traçar una fletxa a l’esquerra, una a la dreta o una creu. |
@@ -145,7 +156,7 @@ Per començar amb el plànol en blanc, tria **Explorar les galeries**. En una pa
 - **Posició** commuta la fletxa, el rastre i la informació de situació. Pots amagar-los tant al plànol descobert com al complet. **Carrers** superposa la superfície de París. **N** commuta el minimapa mentre tens la posició activada.
 - Amb **Marca aquí** deixes una banderola numerada al lloc on ets. Per treure-la, torna a menys de dos metres del punt, obre el plànol i prem **Treu la marca**. **J** o **Quadern** permet consultar les banderoles, les fites i les sortides que ja coneixes.
 - **Perdre’m a les fosques** comença en una galeria apartada, triada a l’atzar. Quan hi tornes, recuperes la mateixa partida sense pistes. Per canviar el punt de sortida del repte, tria **Un altre punt a l’atzar** a la pausa. En aquest mode no hi ha mapa, quadern, fil al sostre, guia, retícula, noms ni avisos. Fes servir **R o Espai** al peu d’una escala i avança per pujar. Al mòbil hi ha un botó **Acció** fix que no canvia en acostar-te a una sortida.
-- Pots desactivar o recuperar les ajudes a mitja partida des de **P → Controls i opcions → Orientació**. En tornar-les a activar, el plànol conserva els trams caminats a les fosques. Amb **H** ocultes també la llanterna i els controls. Al mòbil toca la icona del marc i després toca la imatge per tornar.
+- Pots desactivar o recuperar les ajudes a mitja partida des de **P → Controls i opcions → Orientació**. En tornar-les a activar, el plànol conserva els trams caminats a les fosques. Amb **C** ocultes els controls i els indicadors. Al mòbil toca la icona del marc i després toca la imatge per tornar.
 
 ### La segona ratlla · 0.5
 
@@ -172,7 +183,7 @@ La resolució de la vista 3D s’ajusta quan baixa la fluïdesa de forma sosting
 **Visita de l’ossari** obre el tram entre els metres 625 i 775 del joc. Des de la pedrera, segueix la ratlla del sostre i passa per la llinda, els murs d’ossos, el mur restaurat i el pou. En aquest tram hi pots continuar caminant més enllà dels dos extrems. El guiatge curt acaba al cap de 150 m. Des de la partida general, les mateixes millores es veuen durant la visita llarga.
 
 - Prem **G** o toca **Seguir el fil** per caminar a 1,32 m/s. El ritme baixa en acostar-te a cada fita. Una anada sense aturades dura aproximadament 2 min i 10 s. En arribar al final, prem de nou **G** o toca **Fer la tornada**. Mou-te per abandonar el guiatge. Pots mirar al voltant lliurement i el guiatge espera uns segons abans de reorientar la vista.
-- **B**, el **clic dret** i la icona circular del focus alternen el feix ample i el concentrat. Canviar de feix amb la llum apagada encén la llanterna. Amb **H** ocultes els indicadors. Amb **R o Espai** llegeixes la fitxa de la fita propera.
+- Amb **C** ocultes els indicadors. Amb **R o Espai** llegeixes la fitxa de la fita propera.
 - **Controls i opcions** permet regular el ressò independentment de les passes. Tres respostes acústiques estèreo generades pel joc es barregen segons la posició. L’aigua del pou té un degoteig direccional. Són aproximacions, sense mesures acústiques reals.
 - La visita curta es desa localment a `elfilnegre-ossari`, en una ranura diferent de la partida principal `elfilnegre-v1`. Des del menú de pausa de la visita, pots reiniciar només el tram o tornar al menú principal. Tornar a entrar a la visita curta recupera la seva posició desada. Si tries una fita des de **Triar punt de partida**, la partida principal continua en aquell punt.
 
@@ -189,13 +200,13 @@ Les distàncies corresponen al traçat virtual. Les proves de **test/pilot.test.
 
 ## Edició 0.2.1 · Ratolí i passes
 
-Mou el ratolí per girar la càmera sense mantenir cap botó premut. Si el navegador deixa el cursor visible, acosta’l a la vora de la imatge per continuar girant i torna’l cap al centre per aturar el gir. A les escales de cargol, la vista segueix l’escala amb un marge de gir lateral. Si mires al voltant mentre segueixes el fil, la càmera et deixa uns segons per observar i s’orienta de nou cap al camí. Prem **P** per tornar al menú.
+Mou el ratolí per girar la càmera sense mantenir cap botó premut. Si el navegador limita el moviment del ratolí, acosta’l a la vora de la imatge per continuar girant i torna’l cap al centre per aturar el gir. A les escales de cargol, la vista segueix l’escala amb un marge de gir lateral. Si mires al voltant mentre segueixes el fil, la càmera et deixa uns segons per observar i s’orienta de nou cap al camí. Prem **P** per tornar al menú.
 
 A **Controls i opcions**, el **Volum de les passes** es pot abaixar fins a zero independentment del volum general. El valor inicial és del 35 %. El joc alterna dotze fragments de la [gravació de Félix Blume a Freesound](https://freesound.org/people/felix.blume/sounds/705738/) (CC0). S’han suavitzat els cops i el cruixit de la grava. La sonoritat canvia lleugerament amb la velocitat, a les escales i a l’aigua. Les mostres editades es distribueixen a **src/footfalls.ts** i funcionen sense connexió.
 
 ## Edició 0.2 · Llum i materials
 
-Entra a **Triar punt de partida**. Al final de la llista, a **Espais per observar**, pots anar directament a **L’alcova de la creu**, **La galeria inundada** o **La galeria baixa**. Són punts de partida dins la mateixa xarxa transitable. El canvi de lloc conserva les descobertes. Prem **H** per treure els indicadors i el cos de la llanterna sense perdre el feix de llum. Prem **F** per comparar l’escena amb la il·luminació fixa del recinte.
+Entra a **Triar punt de partida**. Al final de la llista, a **Espais per observar**, pots anar directament a **L’alcova de la creu**, **La galeria inundada** o **La galeria baixa**. Són punts de partida dins la mateixa xarxa transitable. El canvi de lloc conserva les descobertes. Prem **C** per treure els indicadors sense perdre el feix de llum. Prem **F** per comparar l’escena amb la il·luminació fixa del recinte.
 
 La disposició del mur de cranis, la creu de pedra, el Tonneau, el portal de l’ossari i els petits focus arran de terra s’inspiren en les [fotografies de les Catacumbes renovades de 2026](https://www.catacombes.paris.fr/sites/default/files/2026-04/Visuels%20Catacombes%20r%C3%A9nov%C3%A9es.pdf#page=2). El [recorregut filmat](https://www.youtube.com/watch?v=BZUPpXqRgUU) ha servit de referència per a l’aspecte dels camins, el contrast de llum, les conduccions i les inscripcions. Les imatges del museu i del vídeo s’han utilitzat per estudiar els espais. El joc reconstrueix els volums, les textures i la llum en temps real. La ubicació de la creu, l’estat d’inundació i les proporcions dels espais s’han interpretat a partir de les referències disponibles.
 
@@ -209,11 +220,11 @@ L’edició independent **El-fil-negre.html** s’obre directament amb un navega
 |---|---|---|
 | Moure’s | W i S per avançar i recular, A i D per anar de costat, Maj per córrer | Comandament esquerre |
 | Treure el cap | Q o E | Equip → Inclinar-se |
-| Mostrar el cursor i tornar a mirar | Tab o clic al túnel | Toca directament els botons |
+| Pujar al patinet o baixar-ne | R | Botó contextual |
 | Mirar | Moure el ratolí sense clicar | Arrossegar amb el polze dret |
 | Encendre o apagar la llanterna | F | Icona de la llanterna |
-| Vista neta | H | Icona del marc, després toca la imatge per tornar |
-| Obrir o concentrar el feix | B o clic dret | Icona circular del focus |
+| Mostrar o amagar els controls | C | Icona del marc, després toca la imatge per tornar |
+| Conduir | W per accelerar, S per frenar, ratolí o A i D per girar | Comandament esquerre |
 | Llegir una fita o pujar per una sortida | R o Espai | Botó contextual |
 | Consultar l’atles | M | Icona del mapa |
 | Consultar el quadern | J | Plànol → Quadern |
