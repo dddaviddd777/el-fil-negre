@@ -1,4 +1,5 @@
 import {type P,point,sections,on,dist,locate,wall,chambers,yaw,clamp,tour,ground,move} from './level.ts'
+import {well} from './pilot.ts'
 
 const names=[
  ['L’ull de pedra','Una cara tallada a la calcària et mira des del fons de la sala. A l’altre costat hi ha restes de cisellades.'],
@@ -27,6 +28,20 @@ export const rooms=chambers.map((v,i)=>{
 })
 export function roomAt(p:P,extra=0){
  return rooms.find(r=>dist(r.p,p)<r.r+extra)
+}
+// Signed elevation relative to the floor. The sheet dips under the dry museum path.
+export const waterOffset=(p:P)=>clamp((locate(p,tour).d-2)/2)*.114-.019
+export const chamberWater=.094
+export const wellLevel=.304
+export function waterDepth(p:P){
+ if(dist(p,well)<.564)return wellLevel
+ const room=roomAt(p,.17)
+ if(room){
+  if(room.i===4||room.i===7)return chamberWater
+  if(dist(room.p,p)<room.r-.42)return 0
+ }
+ const q=locate(p)
+ return q.s.k===3&&q.d<1.04?Math.max(0,waterOffset(p)):0
 }
 // Five collapsed lintels in the narrow side network only. No obstruction
 // touches a museum gallery, marked exit or chamber.

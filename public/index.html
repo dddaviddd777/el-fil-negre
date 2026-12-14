@@ -42,13 +42,15 @@
 
   <div class="tools"><button id="plan"><svg><use href="#map-icon"/></svg> <span>Plànol complet</span></button><button id="bookOpen">Quadern</button><button id="settings">Controls i opcions</button></div>
   <div id="saveWarning" hidden>El navegador no ha pogut desar la partida. Si tanques el joc pots perdre el progrés.</div>
-  <div id="credit">0.17.0 · Reconstrucció interpretativa · <b id="total"></b> + XVII</div>
+  <div id="credit">0.17.1 · Reconstrucció interpretativa · <b id="total"></b> + XVII</div>
  </div>
 </section>
 <section id="walk" hidden>
  <output id="meter" hidden></output>
  <aside id="lesson" hidden><div class="tag"><span id="phase"></span><span id="seconds"></span></div><div id="instruction" aria-live="polite"></div><div id="lessonBar"></div></aside>
- <div id="status"><span id="area"></span><b id="subtitle"></b></div>
+ <div id="status"><span id="area"></span><b id="subtitle"></b>
+  <div id="road" aria-label="Carrer proper a la superfície" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3m0 6v11M4 5h13l4 3-4 3H4zM8 22h8"/></svg><span lang="fr" id="roadName"></span></div>
+ </div>
  <div class="actions">
   <button class="round" id="hide" aria-label="Amagar els controls. Toca la pantalla per tornar." title="Amagar els controls"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
   <button class="round" id="torch" aria-keyshortcuts="F" aria-label="Llanterna (F)" title="Llanterna (F)"><svg><use href="#beam"/></svg><span id="torchLabel">Apagar la llum</span><kbd>F</kbd></button>
@@ -160,7 +162,7 @@
      </details>
     </div>
     <p id="touchIntro" class="note">Mou el comandament amb el polze esquerre i arrossega la vista amb el dret. Toca la llanterna per encendre o apagar la llum, i la motxilla per obrir l’equip. Toca el marc per ocultar els controls i la pantalla per tornar. A prop d’un patinet, toca «Pujar al patinet». Mou el comandament cap amunt per accelerar, cap avall per frenar i cap als costats per girar.</p>
-    <p class="note">En l’exploració lliure, trobaràs un patinet a la dreta, pocs metres després de començar. En baixar-ne, es quedarà aparcat. Els passos baixos i inundats s’han de fer a peu.</p>
+    <p class="note">En l’exploració lliure, trobaràs un patinet a la dreta, pocs metres després de començar. En baixar-ne, es quedarà aparcat. Pots travessar l’aigua poc fonda amb el patinet. Reduirà la velocitat automàticament. Als passos baixos o si l’aigua és massa fonda, continua a peu.</p>
     <h4>Preferències</h4>
     <label>Orientació<select id="orient"><option value="3">Descoberta i posició</option><option value="4">Descoberta sense posició</option><option value="0">Mapa complet i posició</option><option value="1">Mapa complet sense posició</option><option value="5">Només el meu croquis</option><option value="2">Sense ajudes</option></select></label>
     <p class="note">A mesura que camines es dibuixen les galeries. Amb la posició activada pots posar banderoles al plànol. Sense ajudes desapareixen també el fil del sostre i els indicadors. Amb R o Espai pots sortir quan siguis al peu d’una escala. Prem P per recuperar l’orientació des d’aquest menú.</p>

@@ -12,6 +12,12 @@ Escaneja el codi amb la càmera del mòbil o obre l’enllaç a l’ordinador. E
 
 Joc d’exploració en primera persona en català. La partida és local i no necessita cap compte. L’objectiu és sortir a la superfície. També pots caminar sense cap límit de temps i examinar les onze fites del quadern.
 
+## Edició 0.17.1 · Els carrers i l’aigua
+
+- Al costat de la icona del pal indicador hi apareix el nom del carrer de superfície més proper del plànol, fins a 46 metres. És una referència aproximada. El nom s’amaga amb **C** i en els modes sense posició. Es conserven les plaques històriques.
+- El so del motor elèctric canvia amb la velocitat de les rodes i l’accelerador. En deixar anar el gas, només sentiràs el rodolament i, si escau, els esquitxos.
+- Per provar-lo, obre **Triar punt de partida → La galeria inundada**. Trobaràs un patinet davant teu. Les rodes fan ones i la velocitat baixa progressivament fins als 12 km/h. En sortir de l’aigua, podràs tornar als 24 km/h. El límit de fondària del joc és de 10 cm.
+
 ## Edició 0.17.0 · Els patinets de la pedrera
 
 A **Explorar les galeries**, camina uns cinc metres per l’avinguda de Montsouris. Veuràs un patinet a la dreta. Si vols anar a buscar-lo més endavant, obre **Triar punt de partida → Trobar un patinet elèctric**. Aquesta opció et porta a prop del primer patinet, fins i tot si l’has aparcat en un altre lloc.
@@ -19,7 +25,7 @@ A **Explorar les galeries**, camina uns cinc metres per l’avinguda de Montsour
 - Acosta-t’hi i prem **R** per pujar-hi. Accelera amb **W**, frena amb **S** i gira amb el ratolí o amb **A / D**. El velocímetre arriba als 24 km/h. En deixar anar l’accelerador, perds velocitat progressivament.
 - Al mòbil, toca **Pujar al patinet**. Mou el comandament cap amunt per accelerar, cap avall per frenar i cap als costats per girar.
 - Prem **R** o toca **Baixar del patinet** per aparcar-lo. El joc en desa la posició. Si surts mentre el condueixes, quan tornis estaràs al manillar amb el motor aturat.
-- Hi ha 18 patinets a les galeries del nivell superior, repartits entre el recorregut del museu i els accessos virtuals. Els trobaràs durant l’exploració lliure, la visita de l’ossari i el mode sense ajudes. Els passos baixos i inundats, les escales i la galeria XVII es fan a peu. La pràctica i els reptes narratius es mantenen a peu.
+- Hi ha 19 patinets a les galeries del nivell superior, repartits entre el recorregut del museu, la galeria inundada i els accessos virtuals. Els trobaràs durant l’exploració lliure, la visita de l’ossari i el mode sense ajudes. Els passos baixos, les escales i la galeria XVII es fan a peu. La pràctica i els reptes narratius es mantenen a peu.
 - Els controls apareixen en començar l’exploració. Amb **C** els pots amagar o recuperar sense interrompre la partida. Per ajupir-te prem **Z**. La llanterna conserva el feix normal.
 
 ## Edició 0.16.1 · Càrrega al navegador
@@ -39,7 +45,7 @@ El joc mostra el progrés mentre descarrega les textures i obre el menú quan le
 La branca `main` conté el projecte. Cada canvi a `main` executa les proves i compila la PWA. La publicació és manual per poder provar els canvis abans d’actualitzar l’enllaç públic.
 
 1. Revisa la versió de `package.json`, `package-lock.json` i `public/index.html`. Fes les comprovacions locals i envia els canvis a `main`.
-2. Identifica el canvi validat amb una etiqueta com `v0.17.0`.
+2. Identifica el canvi validat amb una etiqueta com `v0.17.1`.
 3. A **Actions → El fil negre · GitHub Pages → Run workflow**, selecciona `main`. El procés torna a fer les proves i publica el contingut de `dist` si han passat.
 4. Comprova l’enllaç del joc i la represa de la partida. Si tens una versió anterior oberta, tria **Desar i actualitzar** al menú quan aparegui l’opció.
 
@@ -51,12 +57,13 @@ Una vegada compilat el joc, executa `npm run check` i `npm test`. Per a les prov
 | --- | --- |
 | Pràctica, quadern i tornada a la superfície | `node --experimental-strip-types test/practice.cjs` i repeteix amb `touch` |
 | Visita d’anada i tornada amb les quatre fites | `node --experimental-strip-types test/ossuary.cjs long` |
+| Motor elèctric en sec i en aigua, frenada i silenci en aturar-se | `node test/motor.cjs` |
 | So de les passes i retorn del so | `node test/acoustics.cjs` |
 | Controls i orientació | `node test/controls.cjs` |
 | Conducció, frenada, aparcament i represa | `node --experimental-strip-types test/scooter.cjs` i `node --experimental-strip-types test/scooter.cjs touch` |
 | Requisits d’instal·lació i manifest del joc | `node test/install.cjs` |
 | Sortida i represa sense xarxa | `node test/browser.cjs` |
-| Actualització des del menú, represa i càrrega sense xarxa | `node test/upgrade.cjs`. Per provar també la migració, indica amb `OLD_DIST` la carpeta dist de la 0.13.1, la 0.16.0 o la 0.16.1 |
+| Actualització des del menú, represa i càrrega sense xarxa | `node test/upgrade.cjs`. Per provar també la migració, indica amb `OLD_DIST` la carpeta dist de la 0.13.1, la 0.16.0, la 0.16.1 o la 0.17.0 |
 | Fites il·luminades i canvi d’orientació | `node --experimental-strip-types test/performance.cjs touch` |
 | Enquadraments fixos | `node --experimental-strip-types test/views.cjs`. La variable `SHOTS` indica on desar les captures |
 
@@ -244,7 +251,7 @@ El plànol de visita és esquemàtic. El traçat manual, un cop aproximat als ca
 
 Les galeries exteriors reprenen les grans alineacions que s’observen a l’[atles de la Inspection Générale des Carrières](https://capgeo.maps.arcgis.com/apps/instant/media/index.html?appid=59873b0b206e4aefae712dc2cdda200c), als fulls 25-50 de 1985, 25-51 de 1995 i 25-52 de 2023. No s’hi incorporen les làmines originals. El joc combina èpoques, interpreta la continuïtat i afegeix enllaços, representats en terracota. Els punts A i B corresponen als extrems de la visita pública. Els altres sis accessos, les seves sortides i els seus noms són ficticis. Aquest atles serveix exclusivament per al joc.
 
-Els contrastos entre galeries de roca i trams reforçats, els grafits, els passos baixos, les sales i l’aigua s’inspiren en un [testimoni de r/cataphiles](https://www.reddit.com/r/cataphiles/comments/1slyhw1/looking_to_talk_with_someone_experienced_in_the/) i les descripcions de dues exploracions a YouTube, [7h en isolement dans les catacombes interdites de Paris](https://www.youtube.com/watch?v=ppTLUsSDqN4) i [I Enter The “Illegal” Catacombs Under Paris](https://www.youtube.com/watch?v=TOBl_DA-Plc). Aquests testimonis aporten ambientació. La posició dels elements no hi està verificada.
+Els contrastos entre galeries de roca i trams reforçats, els passos baixos, les sales i l’aigua s’inspiren en un [testimoni de r/cataphiles](https://www.reddit.com/r/cataphiles/comments/1slyhw1/looking_to_talk_with_someone_experienced_in_the/) i les descripcions de dues exploracions a YouTube, [7h en isolement dans les catacombes interdites de Paris](https://www.youtube.com/watch?v=ppTLUsSDqN4) i [I Enter The “Illegal” Catacombs Under Paris](https://www.youtube.com/watch?v=TOBl_DA-Plc). Aquests testimonis aporten ambientació. La posició dels elements no hi està verificada.
 
 ## PWA i desenvolupament
 

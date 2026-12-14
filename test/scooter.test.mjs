@@ -1,8 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {at,dist,on,sections,wall,yaw,tour,locate,clamp} from '../src/level.ts'
-import {throats} from '../src/explore.ts'
-import {Scooters,topSpeed,terrain} from '../src/scooter.ts'
+import {throats,waterDepth} from '../src/explore.ts'
+import {well} from '../src/pilot.ts'
+import {nearbyLabel} from '../src/streets.ts'
+import {Scooters,topSpeed,terrain,wetSpeed,floodedStart} from '../src/scooter.ts'
 
 function board(){
  const f=new Scooters(),p=at(14.55)
@@ -11,9 +13,9 @@ function board(){
  return {f,p}
 }
 
-test('Els 18 patinets són accessibles i el primer es troba caminant des de l’inici',()=>{
+test('Els 19 patinets són accessibles i el primer es troba caminant des de l’inici',()=>{
  const f=Scooters.load()
- assert.equal(f.parked.length,18)
+ assert.equal(f.parked.length,19)
  for(const q of f.parked){
   assert.ok(wall(q).d>.31)
   assert.equal(terrain(q),'')
@@ -58,9 +60,46 @@ test('Es pot girar en tots dos sentits i el patinet s’atura abans de travessar
  }
 })
 
-test('Les galeries baixes i les inundades són trams a peu',()=>{
+test('El carrer es calcula amb els eixos de l’atles i no apareix si queda lluny',()=>{
+ assert.equal(nearbyLabel(at(11.1)),'Place Denfert-Rochereau')
+ assert.equal(nearbyLabel(at(625)),'Avenue René Coty')
+ assert.equal(nearbyLabel({x:5000,z:1000}),'')
+})
+
+test('Els passos baixos i l’aigua fonda continuen bloquejats',()=>{
  assert.match(terrain(throats[0].p),/baix/i)
- assert.ok(sections.flat().some(s=>s.k===3&&terrain(on(s,s.len/2)).includes('inundat')))
+ assert.match(terrain(well),/fonda/i)
+ assert.equal(terrain(at(11.1)),'')
+})
+
+test('La roda entra a l’aigua gradualment i recupera la velocitat en tornar al tram sec',()=>{
+ for(const fps of [15,30,60]){
+  const {f}=board(),s=sections[25][2],p=on(s,47),a=yaw(s.a,s.b)
+  const run=(angle,t)=>{for(let i=0;i<fps*t;i++)f.drive(p,angle,1,0,1/fps)}
+  run(a,3)
+  assert.equal(waterDepth(p),0);assert.equal(f.speed,topSpeed)
+  run(a,4)
+  assert.ok(waterDepth(p)>.09)
+  assert.equal(f.speed,wetSpeed);assert.equal(f.speed*3.6,12)
+  f.stop();run(a+Math.PI,4)
+  assert.equal(waterDepth(p),0);assert.equal(f.speed,topSpeed)
+ }
+})
+
+test('Una partida de la 0.17.0 conserva els aparcaments i afegeix el patinet de la galeria inundada',()=>{
+ const {f}=board()
+ const old=f.parked.slice(0,18)
+ const upgraded=Scooters.load({parked:old,active:0})
+ assert.equal(upgraded.active,0)
+ assert.deepEqual(upgraded.parked.slice(0,18),old)
+ const start=floodedStart(),q=upgraded.parked[18]
+ assert.ok(dist(start,q)<5&&waterDepth(q)>.09)
+ upgraded.stop();upgraded.active=-1
+ const p={...start,x:start.x+3*Math.sin(start.angle),z:start.z-3*Math.cos(start.angle)}
+ assert.ok(upgraded.mount(p,start.angle,18))
+ const spot=upgraded.park(p,start.angle)
+ const again=Scooters.load(upgraded.save())
+ assert.ok(again.mount(p,yaw(p,spot),18))
 })
 
 test('Es conserva la conducció aturada i es pot tornar a pujar allà on s’ha aparcat',()=>{

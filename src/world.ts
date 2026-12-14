@@ -4,7 +4,7 @@ import {Moisture} from './moisture.ts'
 import {bottom} from './depth.ts'
 import {quarry,items,shafts,monuments} from './quarry.ts'
 import {furnish} from './chambers.ts'
-import {rooms,roomAt,throats} from './explore.ts'
+import {rooms,roomAt,throats,waterOffset,chamberWater,wellLevel} from './explore.ts'
 import {Air} from './air.ts'
 import {Resolution} from './quality.ts'
 import {well,lower,upper} from './pilot.ts'
@@ -37,7 +37,7 @@ floor.color.setRGB(.66,.76,.84)
 const ripple={value:new T.Vector3(0,0,-100)}
 const wet=floor.clone()
 wet.normalMap=null;wet.map=null;wet.roughness=.154;wet.color.setRGB(.042,.073,.065)
-const poolHeight=ground(well.x,well.z)+.304
+const poolHeight=ground(well.x,well.z)+wellLevel
 const poolRoutes=sections.flat().filter(s=>s.k===3)
 const waterTime={value:0},reflectionFrame={value:new T.Matrix4()},sheenGain={value:0}
 const reflection=new T.WebGLRenderTarget(544,320,{depthBuffer:true})
@@ -93,7 +93,7 @@ function reflectWater(renderer:T.WebGLRenderer,scene:T.Scene,camera:T.Perspectiv
  // Surface ripples remain animated between reflection updates.
  if(now-mirrorTime<.085&&Math.abs(light-mirrorLight)<.4&&mirror.aspect===camera.aspect&&mirrorEye.distanceToSquared(p)<.00001&&mirrorAim.angleTo(camera.quaternion)<.003)return
  mirrorTime=now;mirrorLight=light;mirrorEye.copy(p);mirrorAim.copy(camera.quaternion)
- const surface=wellDistance<5?poolHeight:ground(q.x,q.z)+.095
+ const surface=wellDistance<5?poolHeight:ground(q.x,q.z)+waterOffset(q)
  mirror.position.set(p.x,2*surface-p.y,p.z)
  mirror.rotation.set(-camera.rotation.x,camera.rotation.y,-camera.rotation.z,'YXZ')
  mirror.aspect=camera.aspect;mirror.near=.04;mirror.far=29;mirror.fov=camera.fov+8
@@ -196,10 +196,10 @@ export class Batch {
   if(!cylinders.has(k))cylinders.set(k,new T.CylinderGeometry(k/100,1,1,20).toNonIndexed())
   this.item(cylinders.get(k)!,m,p.x,y,p.z,r,h,r,0,color)
  }
- label(p:P,angle:number,y:number,w:number,lines:string[],dark=false,graffiti=false,aspect=0){
-  const k=lines.join(' ')+dark+graffiti
-  if(!signs.has(k))signs.set(k,inscription(lines,dark,graffiti))
-  this.item(plane,signs.get(k)!,p.x,y,p.z,w,w*(aspect||(graffiti?.5:lines.length>2?.65:lines.length>1?.46:.234)),1,angle)
+ label(p:P,angle:number,y:number,w:number,lines:string[],dark=false,aspect=0){
+  const k=lines.join(' ')+dark
+  if(!signs.has(k))signs.set(k,inscription(lines,dark))
+  this.item(plane,signs.get(k)!,p.x,y,p.z,w,w*(aspect||(lines.length>2?.65:lines.length>1?.46:.234)),1,angle)
  }
  finish(){
   for(const [m,g] of this.buffers){
@@ -504,9 +504,6 @@ function prepare(){
      if(!local&&len>1.3&&r()<.107&&dist(p,cup)>3.2&&!signCentres.some(q=>dist(q,p)<1.2)){
        b.box(rough,p.x+nx*.036,baseY+1.29,p.z+nz*.036,.29,2.7,.28,face,0xa6987d)
      }
-    }else if(k>1&&len>1.6&&r()<.091){
-     const n=['LÉTHÉ','XXI','LE SUD','MÉMOIRE','SANS FIN','LES OMBRES','ICI ?','MARS 87','LE VIDE']
-     b.label({x:p.x+nx*.086,z:p.z+nz*.086},face,ground(p.x,p.z)+1.4,1.35,[n[Math.floor(r()*n.length)]],false,true)
     }
    })
   }
@@ -557,8 +554,7 @@ function prepare(){
      const v=b.pack(wet),base=v.p.length/3
      for(const u of [j,j+len])for(const w of [-1.04,1.04]){
       const x=on(s,u,w)
-      const elev=clamp((locate(x,[...sections[0],...sections[1],...sections[2]]).d-2)/2)
-      v.p.push(x.x,ground(x.x,x.z)+elev*.114-.019,x.z)
+      v.p.push(x.x,ground(x.x,x.z)+waterOffset(x),x.z)
       v.c.push(.58,.8,.82);v.u.push(x.x*.32,x.z*.32)
      }
      patch(v,base,2)
@@ -612,7 +608,7 @@ function prepare(){
    const w=i===0?.73:i===6?.79:1.04,h=i===6?w*.908:titles[i].length>2?w*.695:titles[i].length>1?w*.483:w*.271
    const y=ground(x,z)+1.428
    b.box(old,x,y,z,w+.045,h,.105,face,i===6?0x948677:0xd3c5a9)
-   b.label({x:x-.054*Math.sin(face),z:z+.054*Math.cos(face)},face,y,w,titles[i],false,false,i===6?.87:0)
+   b.label({x:x-.054*Math.sin(face),z:z+.054*Math.cos(face)},face,y,w,titles[i],false,i===6?.87:0)
    if(i>=6&&i<=8){
     const base=ground(x,z)
     const foot=y-h*.5-base
@@ -643,7 +639,7 @@ function prepare(){
    for(let j=0;j<=9;j++)for(let k=0;k<=steps;k++){
     const t=k*Math.PI*2/steps,f=j*(r.r+.17)/9
     const x=r.p.x+f*Math.cos(t),z=r.p.z+f*Math.sin(t)
-    mesh.p.push(x,ground(x,z)+.094,z);mesh.c.push(.53,.71,.72);mesh.u.push(x*.31,z*.31)
+    mesh.p.push(x,ground(x,z)+chamberWater,z);mesh.c.push(.53,.71,.72);mesh.u.push(x*.31,z*.31)
     if(j<9&&k<steps)patch(mesh,base+j*(steps+1)+k,steps+1,true)
    }
   })
@@ -774,7 +770,7 @@ function prepare(){
    const h=.012+.024*chip(),d=offset((i-20.5)*.048,-.566)
    b.box(rough,d.x,g+1.889+h*.13,d.z,.05,h,.021+.014*chip(),a,chip()>.3?0xb9ae98:0x8e816b,(chip()-.5)*.12)
   }
-  b.label(offset(0,-.575),a,g+2.119,2.026,['ARRÊTE !','C’EST ICI L’EMPIRE DE LA MORT'],false,false,.216)
+  b.label(offset(0,-.575),a,g+2.119,2.026,['ARRÊTE !','C’EST ICI L’EMPIRE DE LA MORT'],false,.216)
  })
  for(const [i,p] of blocks.entries()){
   if(p.type==='cross')continue

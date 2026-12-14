@@ -46,6 +46,11 @@ input{accent-color:var(--gold);max-width:42%}select{font-size:13px;background:#2
 #walk{pointer-events:none;text-shadow:0 2px 6px #000}
 #walk button,#stick{pointer-events:auto}
 #status,.actions,.maphead{position:absolute;top:max(22px,env(safe-area-inset-top));left:var(--pad)}
+#road{display:flex;align-items:center;gap:6px;color:#ebdfc9;margin-top:5px;font:15px/1.2 var(--serif);text-shadow:0 1px 4px #000,0 1px 12px #000}
+#road svg{width:16px;height:16px;flex:none;color:var(--gold)}
+@media(max-height:550px){#road{font-size:13px;margin-top:2px}#status #area{display:block;font-size:9px}#status #subtitle{font-size:17px}}
+@media(max-width:690px){#road{position:absolute;top:44px;margin:0;font:13px/1.2 var(--serif);width:max-content;max-width:90vw}#road svg{width:14px;height:14px}}
+@media(max-width:370px){#status #area{display:none}#status #subtitle{line-height:1.04}}
 #area{color:var(--gold)}#subtitle{display:block;font:22px var(--serif)}
 .actions,.maptools,#layers{display:flex;gap:8px}
 .actions{left:auto;right:var(--pad)}

@@ -23,13 +23,13 @@ export function stone(n:string,color:number,strength=1){
  const m=new T.MeshStandardMaterial({map:tex(n+'_diff_1k.jpg',true),normalMap:tex(n+'_nor_gl_1k.jpg'),color,roughness:.89,normalScale:new T.Vector2(strength,strength),vertexColors:true,side:T.DoubleSide})
  return m
 }
-export function inscription(lines:string[],dark=false,graffiti=false){
+export function inscription(lines:string[],dark=false){
  const gate=lines[0]==='ARRÊTE !',innocents=lines[0].startsWith('OSSEMENS')
  const carved=gate||lines[0]==='D. M.'||lines[0].startsWith('OSSEMENS')||lines[0].startsWith('HAGUE')||lines[0].startsWith('FONTAINE')
- const w=1024,h=graffiti?512:gate?222:innocents?893:lines.length>2?684:lines.length===2?486:240
+ const w=1024,h=gate?222:innocents?893:lines.length>2?684:lines.length===2?486:240
  const t=painted(w,h,c=>{
   const rng=random(lines[0].length+19)
-  if(!graffiti){
+  {
    const gr=c.createLinearGradient(0,0,0,h)
    gr.addColorStop(0,dark?'#252321':'#938779');gr.addColorStop(.24,dark?'#2f2c2a':'#d6cebb')
    gr.addColorStop(.68,dark?'#272623':'#c6bda8');gr.addColorStop(1,dark?'#1f201f':'#9b8e79')
@@ -70,9 +70,8 @@ export function inscription(lines:string[],dark=false,graffiti=false){
    c.strokeStyle='#fff5d457';c.strokeRect(16,16,w-32,h-32)
   }
   c.fillStyle=dark?'#efe4c8':carved?'#19130f':'#2c251f'
-  if(graffiti){c.fillStyle=['#a14336','#b49663','#788a94','#202220'][Math.floor(rng()*4)];c.transform(1,-.12,-.32,.93,100,60)}
   lines.forEach((l,i)=>{
-   c.font=(graffiti?'italic 900 ':'normal ')+Math.floor(Math.min(graffiti?234:172,1740/l.length,h*.83/lines.length))+'px Georgia, serif'
+   c.font='normal '+Math.floor(Math.min(172,1740/l.length,h*.83/lines.length))+'px Georgia, serif'
    c.shadowColor=dark?'black':'#e7dcc7';c.shadowOffsetY=3
    const y=h*(.5+(i-(lines.length-1)/2)*.79/lines.length)
    if(innocents||gate){
@@ -100,16 +99,15 @@ export function inscription(lines:string[],dark=false,graffiti=false){
     c.strokeText(l,w*.5,y,w*.92)
    }
    c.fillText(l,w*.5,y,w*.92)
-   if(graffiti)for(let j=0;j<20;j++){c.globalAlpha=.6;c.fillRect(180+rng()*623,272,2+rng()*5,10+rng()*96)}
   })
   c.shadowOffsetY=0
   if(innocents)for(let i=0;i<7200;i++){
    c.fillStyle=rng()<.45?'#30190578':'#ffe6c46b'
    c.fillRect(rng()*w,rng()*h,rng()**2*9,1+rng()*4)
   }
-  if(!graffiti)for(let i=0;i<29000;i++){c.fillStyle=rng()>.5?'#23150e2b':'#ded4b748';c.fillRect(rng()*w,rng()*h,1+rng()*4,1+rng()*4)}
+  for(let i=0;i<29000;i++){c.fillStyle=rng()>.5?'#23150e2b':'#ded4b748';c.fillRect(rng()*w,rng()*h,1+rng()*4,1+rng()*4)}
  })
- return new T.MeshStandardMaterial({map:t,bumpMap:graffiti?null:t,bumpScale:innocents?.013:gate?.006:.0018,side:T.DoubleSide,transparent:graffiti,depthWrite:!graffiti,roughness:.93,color:innocents?0xafa492:gate?0xf9f8f2:carved?0xddd4c6:0xffffff})
+ return new T.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:innocents?.013:gate?.006:.0018,side:T.DoubleSide,roughness:.93,color:innocents?0xafa492:gate?0xf9f8f2:carved?0xddd4c6:0xffffff})
 }
 export function cookie(){
  return painted(512,512,c=>{

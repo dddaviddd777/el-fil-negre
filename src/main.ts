@@ -4,7 +4,7 @@ import {Pursuit} from './pursuit.ts'
 import {Presence,familiar,apparition} from './presence.ts'
 import {Shadow} from './shadow.ts'
 import {equipment,Signs,sketch,photograph} from './field.ts'
-import {Body,forcedPosture,walk,roomAt,rooms,throats} from './explore.ts'
+import {Body,forcedPosture,walk,roomAt,rooms,throats,waterDepth} from './explore.ts'
 import {lights} from './air.ts'
 import {Mystery,glyphs,names} from './mystery.ts'
 import {Discovery,discovered,positioned,orientation,lostPose} from './discovery.ts'
@@ -15,7 +15,8 @@ import {World} from './world.ts'
 import {Atlas} from './atlas.ts'
 import {Sound} from './sound.ts'
 import {at,sites,places,points,portals,portalPose,doors,dist,locate,closeBy,clamp,info,move,zone,types,P,yaw,tour,sections,total,on} from './level.ts'
-import {Scooters} from './scooter.ts'
+import {nearbyLabel} from './streets.ts'
+import {Scooters,floodedStart} from './scooter.ts'
 import {Practice} from './practice.ts'
 let lesson:Practice|null=null,surfaced=false
 const $=(s:string)=>document.getElementById(s)!
@@ -821,7 +822,7 @@ function perspective(index:number,t:number,tilt:number){
  pitch=tilt
 }
 pick('L’alcova de la creu','Ossari',()=>perspective(58,1.835,-.132))
-pick('La galeria inundada','Aigua',()=>perspective(25,3.54,-.23))
+pick('La galeria inundada','Aigua i patinet',()=>{start(floodedStart());pitch=-.19;save()})
 pick('La galeria baixa','Pas estret',()=>perspective(12,.42,-.082))
 group('Sales ocultes · Recreacions de ficció')
 for(const r of rooms)pick(r.title,'Explorar',()=>{start(r.pose);pitch=r.pose.pitch;save()})
@@ -979,6 +980,19 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&state==='walk')show('home')
 })
 window.onresize=()=>{world?.resize();if(state==='atlas')atlas.paint();else if(state==='home')preview()}
+// Sample the surface map once per metre. Never reveal a location in unguided play.
+let roadSample:P|undefined
+function roadHUD(){
+ const road=$('road')
+ if(stairs||depth.below||!positioned(mode)||lesson){
+  road.hidden=true;roadSample=undefined;return
+ }
+ if(roadSample&&dist(p,roadSample)<1)return
+ roadSample={x:p.x,z:p.z}
+ const name=nearbyLabel(p)
+ if($('roadName').textContent!==name)$('roadName').textContent=name
+ road.hidden=!name
+}
 const key=(k:string)=>keys.has(k)?1:0
 const angleDelta=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 function update(dt:number){
@@ -1065,10 +1079,15 @@ function update(dt:number){
  audio.place(elapsed,proximity,depth.below?damp(p)*.6:local.pool,depth.below?.74:local.stone,local.alcove,Math.sin(yaw(p,well)-angle),+input('reverb').value/100)
  const speed=ds/Math.max(.001,dt)
  const stride=stairs?.34:.735+.24*clamp((speed-1.72)/2)
- audio.ride(fleet.riding?speed:0)
+ const depthMetres=stairs||depth.below?0:waterDepth(p)
+ audio.ride(fleet.riding?speed:0,f,depthMetres)
+ if(fleet.riding&&depthMetres>0&&ds>0&&passed-lastStep>=.55){
+  lastStep=passed
+  world.splash({x:p.x+.42*Math.sin(angle),z:p.z-.42*Math.cos(angle)})
+ }
  if(!fleet.riding&&ds>0&&passed-lastStep>=stride){
   lastStep=passed
-  const wet=!depth.below&&s.s.k===3&&locate(p,tour).d>2.36
+  const wet=depthMetres>0
   if(!stairs&&!wet&&(depth.below?damp(p)>.3:s.s.k===2||s.s.k===0))world.moisture.print(p,angle,depth.below)
   if(story?.split&&!stairs){
    // During the loop the echo shifts from just after the step to just before the next.
@@ -1087,6 +1106,7 @@ function update(dt:number){
  }
  $('mini').hidden=!positioned(mode)||!!stairs||!input('showmini').checked
  if(!$('mini').hidden&&elapsed>=nextMini){atlas.mini(p,angle,depth.below?depth.trail:track);nextMini=elapsed+1/15}
+ roadHUD()
  $('area').textContent=stairs?'Escala de cargol':positioned(mode)?zone(p)+'  /  −20 m':''
  $('subtitle').textContent=stairs?Math.floor((stairs.down?stairs.t:1-stairs.t)*(stairs.n===0?131:112))+' graons':positioned(mode)?types[s.s.k]:''
  if(!$('compass').hidden)$('dial').setAttribute('transform','rotate('+(-angle*180/Math.PI)+')')

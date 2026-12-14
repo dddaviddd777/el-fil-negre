@@ -4,15 +4,8 @@ import {Discovery} from './discovery.ts'
 import roadNames from './noms.ts'
 import surface from './surface.ts'
 import {atlasPaths as paths,sites,doors,places,zone,point,clamp,locate,types,P,dist} from './level.ts'
+import {nearbyLabel} from './streets.ts'
 const el=(s:string)=>document.getElementById(s)!
-export function nearbyLabel(p:P){
- let min=46,title=''
- for(const [name,x,z] of roadNames){
-  const d=dist(p,{x:+x,z:+z})
-  if(d<min){min=d;title=String(name)}
- }
- return title
-}
 export class Atlas{
  depth=new Depth()
  access=false

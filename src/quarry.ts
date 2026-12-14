@@ -63,7 +63,7 @@ export function quarry(t:Tools){
    for(const dir of [1,-1]){
     const q=grid(0,j-.43*dir)
     box(t.old,q,2.019,1.77,.276,.085)
-    b.label(grid(0,j-.47*dir),dir===1?a:a+Math.PI,bottom+2.012,1.31,[j===15?(dir===1?'<   EST   ·   XVII':'XVII   ·   EST   >'):'GALERIE   XVII'],true,false,.18)
+    b.label(grid(0,j-.47*dir),dir===1?a:a+Math.PI,bottom+2.012,1.31,[j===15?(dir===1?'<   EST   ·   XVII':'XVII   ·   EST   >'):'GALERIE   XVII'],true,.18)
    }
   }
  }

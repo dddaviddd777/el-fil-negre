@@ -1,15 +1,21 @@
-import {at,clamp,dist,doors,locate,portalPose,tour,wall,yaw,type P} from './level.ts'
-import {forcedPosture,walk} from './explore.ts'
+import {at,clamp,dist,doors,locate,portalPose,sections,on,wall,yaw,type P} from './level.ts'
+import {forcedPosture,walk,waterDepth} from './explore.ts'
 
 export type Parking=P&{angle:number}
 export const topSpeed=24/3.6
+export const wetSpeed=12/3.6
+export const maxFord=.10
+export function floodedStart(){
+ const s=sections[25][3]
+ return {...on(s,s.len*.54),angle:yaw(s.a,s.b)}
+}
 const offset=(p:P,a:number,side:number,forward:number)=>({
  x:p.x+side*Math.cos(a)+forward*Math.sin(a),
  z:p.z+side*Math.sin(a)-forward*Math.cos(a)
 })
 export function terrain(p:P){
  if(forcedPosture(p))return 'Pas baix · Baixa del patinet'
- if(locate(p).s.k===3&&locate(p,tour).d>2.36)return 'Pas inundat · Continua a peu'
+ if(waterDepth(p)>maxFord)return 'Aigua massa fonda · Continua a peu'
  return ''
 }
 // Use the same walls, pillars and throats as a walker. Test the length of the deck too.
@@ -42,6 +48,9 @@ function seed(){
   const spot=stand(p,origin.angle)
   if(fits(spot)&&dist(spot,origin)>3.8)places.push(spot)
  }
+ // Append so that older saves keep the same parking positions and active index.
+ const water=floodedStart()
+ places.push(stand(offset(water,water.angle,0,4.7),water.angle))
  return places
 }
 const base=seed()
@@ -121,7 +130,10 @@ export class Scooters{
   if(!this.riding)return {angle,warning}
   this.steer+=(clamp(steering,-1,1)-this.steer)*(1-Math.exp(-11*dt))
   angle+=this.steer*dt*(2.3-.91*this.speed/topSpeed)
-  const target=gas>.06?topSpeed*clamp(gas):0
+  // The front wheel meets the water first. Ease down to half speed under load.
+  const depth=Math.max(waterDepth(p),waterDepth(offset(p,angle,0,.41)))
+  const limit=topSpeed-(topSpeed-wetSpeed)*clamp(depth/.075)
+  const target=gas>.06?limit*clamp(gas):0
   const accel=gas<-.08?10.4:target>this.speed?4.8:4.15
   const old=this.speed
   this.speed+=clamp(target-this.speed,-accel*dt,accel*dt)

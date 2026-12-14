@@ -12,7 +12,7 @@ export class Sound {
   private tails:GainNode[]=[]
   private ghostBus?:GainNode
   private drone?:GainNode
-  private drive?:{motor:OscillatorNode,whine:GainNode,roll:GainNode,gravel:BiquadFilterNode}
+  private drive?:ReturnType<Sound['hubMotor']>
   private rolling=false
   private nextPool=0
   private nextRoom=0
@@ -193,27 +193,50 @@ export class Sound {
     noise.start(t,Math.random()*1.37,len)
    }
   }
-  ride(speed:number){
+  private hubMotor(c:AudioContext,master:GainNode,noise:AudioBuffer){
+    // Three phase-locked sine partials: hub hum, commutation and a light upper harmonic.
+    const tone=(partials:number[])=>{
+      const osc=c.createOscillator(),gain=c.createGain()
+      const imag=Float32Array.from(partials)
+      osc.setPeriodicWave(c.createPeriodicWave(new Float32Array(imag.length),imag))
+      gain.gain.value=0
+      osc.connect(gain);gain.connect(master);osc.start()
+      return {osc,gain:gain.gain}
+    }
+    const hub=tone([0,1,.26,0,.09,0,.56,0,.08,0,0,0,.27])
+    const inverter=tone([0,1,.08])
+    const tire=c.createBufferSource(),filter=c.createBiquadFilter(),grip=c.createGain()
+    tire.buffer=noise;tire.loop=true
+    filter.type='bandpass';filter.Q.value=1.15
+    grip.gain.value=0
+    tire.connect(filter);filter.connect(grip);grip.connect(master);tire.start()
+    return {hub,inverter,grip:grip.gain,filter}
+  }
+  ride(speed:number,gas=0,depth=0){
     const c=this.ctx
     if(!c||!this.master||!this.noise||!this.rolling&&!speed)return
-    if(!this.drive){
-     const motor=c.createOscillator(),whine=c.createGain(),roll=c.createGain()
-     const source=c.createBufferSource(),gravel=c.createBiquadFilter()
-     motor.type='triangle';whine.gain.value=roll.gain.value=0
-     source.loop=true;source.buffer=this.noise
-     gravel.type='bandpass';gravel.Q.value=.72
-     motor.connect(whine);whine.connect(this.master)
-     source.connect(gravel);gravel.connect(roll);roll.connect(this.master)
-     motor.start();source.start()
-     this.drive={motor,whine,roll,gravel}
+    const {hub,inverter,grip,filter}=this.drive??=this.hubMotor(c,this.master,this.noise)
+    const t=c.currentTime,v=Math.min(1,speed*3.6/24)
+    // Electrical cycles follow wheel RPM. Torque falls at cruise and vanishes on release.
+    const hz=15*speed/(2*Math.PI*.124)
+    const wet=Math.min(1,depth/.075)
+    const load=Math.min(1,Math.max(0,gas-v*(1+wet))*2.2)
+    const torque=gas<-.08?.31:gas>.06?.22+.78*load:0
+    const level=Math.min(1,v*8)*torque*(1+.06*Math.sin(t*46)+.03*Math.sin(71*t))
+    if(!this.rolling){
+     // Start at wheel speed instead of sweeping from a stale pitch after a pause.
+     hub.osc.frequency.setValueAtTime(Math.max(8,hz),t)
+     inverter.osc.frequency.setValueAtTime(1020+3.3*hz,t)
     }
-    const {motor,whine,roll,gravel}=this.drive,t=c.currentTime
-    this.rolling=speed>0
-    const v=Math.min(1,speed/6.67)
-    motor.frequency.setTargetAtTime(82+v*272,t,.091)
-    whine.gain.setTargetAtTime(.017*Math.sqrt(v),t,.046)
-    gravel.frequency.setTargetAtTime(150+v*335,t,.08)
-    roll.gain.setTargetAtTime(.115*v,t,.052)
+    this.rolling=v>0
+    hub.osc.frequency.setTargetAtTime(Math.max(8,hz),t,.038)
+    hub.gain.setTargetAtTime(.010*level,t,.052)
+    inverter.osc.frequency.setTargetAtTime(1020+3.3*hz,t,.048)
+    inverter.gain.setTargetAtTime(.0012*level*load,t,.053)
+    // Keep tire contact far below the motor. Water adds small irregular splashes.
+    filter.frequency.setTargetAtTime(185+105*v+wet*1270,t,.09)
+    const splash=wet*(.75+.17*Math.sin(23*t)+.08*Math.sin(61*t))
+    grip.setTargetAtTime((.0022+.010*splash)*v,t,.04)
   }
   volume(value:number){
     if(this.ctx)this.master?.gain.setTargetAtTime(value,this.ctx.currentTime,.045)
