@@ -1,4 +1,3 @@
-import {Expedition,caches,clock} from './expedition.ts'
 import {Depth,gates,heading,cells,tile,moveBelow,museum,exhibitView,relics,endings,damp} from './depth.ts'
 import {Pursuit} from './pursuit.ts'
 import {Presence,familiar,apparition} from './presence.ts'
@@ -6,7 +5,6 @@ import {Shadow} from './shadow.ts'
 import {equipment,Signs,sketch,photograph} from './field.ts'
 import {Body,forcedPosture,walk,roomAt,rooms,throats,waterDepth} from './explore.ts'
 import {lights} from './air.ts'
-import {Mystery,glyphs,names} from './mystery.ts'
 import {Discovery,discovered,positioned,orientation,lostPose} from './discovery.ts'
 import {offline} from './offline.ts'
 import {evidence,lower,upper,station,study,well,guided,checkpoint} from './pilot.ts'
@@ -17,17 +15,15 @@ import {Sound} from './sound.ts'
 import {at,sites,places,points,portals,portalPose,doors,dist,locate,closeBy,clamp,info,move,zone,types,P,yaw,tour,sections,total,on} from './level.ts'
 import {nearbyLabel} from './streets.ts'
 import {Scooters,floodedStart} from './scooter.ts'
-import {Practice} from './practice.ts'
-let lesson:Practice|null=null,surfaced=false
+let surfaced=false
 const $=(s:string)=>document.getElementById(s)!
 const input=(s:string)=>$(s) as HTMLInputElement
 const button=(s:string,fn:()=>void)=>$(s).onclick=fn
 const view=$('view') as HTMLCanvasElement
 const atlas=new Atlas(),audio=new Sound()
 const keys=new Set<string>(),body=new Body()
-const missionKey='elfilnegre-expedicio'
-let expedition:Expedition|null=null,depth=new Depth(),exhibits:number[]=[],found=0,ending=-1
-let breath=0,watch=false,lastWell=0,transition=0
+let depth=new Depth(),exhibits:number[]=[],found=0,ending=-1
+let watch=false,transition=0
 let lampModel=0,field=equipment()
 let signs:Signs
 const drawInk=sketch(()=>field)
@@ -36,26 +32,23 @@ let immersive=false
 function immersion(v:boolean){
  immersive=v
  $('walk').classList.toggle('quiet',v)
- if(lesson)lesson.visibility(v)
 }
 function toggleHUD(){immersion(!immersive)}
 let touch=matchMedia('(pointer:coarse)').matches
-let state='home',returnTo='home',exists=false
+let state='home',returnTo='home',exists=false,frontPage=true
 let p:P=at(10.96),angle=at(12).angle,pitch=-.04,light=true,step=0,passed=0,elapsed=0
 let stairs:{n:number,t:number,down:boolean,look:number}|null=null
 let along=0,auto=false,mode=3,seen=new Set<number>(),track:P[]=[],lastNote=-1
 const pursuit=new Pursuit()
 let pursuer:Shadow
 let fear:Presence|null=null,figure:Shadow,silentUntil=0,reverseUntil=0
-let story:Mystery|null=null,otherStep=Infinity
 let survey=new Discovery(),atlasParent='home'
-function crosscut(){return store===normalKey||store===lostKey||!!expedition}
+function crosscut(){return store===normalKey||store===lostKey}
 function syncOrientation(){
  syncRide()
  atlas.depth=depth;atlas.exhibits=exhibits;atlas.version++;atlas.access=crosscut()
  signs.below=depth.below
- world.showLayer(depth.below,crosscut(),expedition?.taken,fear&&ending===-1?found:-1)
- ;($('lamp') as HTMLSelectElement).options[2].disabled=!!expedition
+ world.showLayer(depth.below,crosscut(),fear&&ending===-1?found:-1)
  atlas.seen=seen;atlas.chambers=field.rooms;atlas.survey=survey;atlas.partial=discovered(mode);atlas.pos=positioned(mode)
  $('walk').classList.toggle('blind',mode===2)
  $('walk').classList.toggle('touch',touch)
@@ -63,10 +56,10 @@ function syncOrientation(){
  $('walk').classList.toggle('manual',mode===5)
  signs.show(field,mode===2,!!fear&&elapsed<reverseUntil)
  $('compass').hidden=mode===2||!field.compass
- world.thread(!depth.below&&mode!==2&&mode!==5,story?.order,story?.split)
- if(story||fear||mode===2)$('guide').hidden=true
+ world.thread(!depth.below&&mode!==2&&mode!==5)
+ if(fear||mode===2)$('guide').hidden=true
  nextMini=0
- if(story||fear||mode===5)auto=false
+ if(fear||mode===5)auto=false
  if(mode===2){auto=false;$('tip').textContent=''}
  if(!transition)$('veil').style.opacity='0'
 }
@@ -75,35 +68,32 @@ let stickX=0,stickY=0,lookId=-1,stickId=-1,ox=0,oy=0
 const pad=(n:number)=>String(n).padStart(2,'0')
 const distance=(n:number)=>n<1000?Math.round(n)+' m':(n/1000).toFixed(2).replace('.',',')+' km'
 $('total').textContent=distance(total)
-const normalKey='elfilnegre-v1',pilotKey='elfilnegre-ossari',lostKey='elfilnegre-lost',storyKey='elfilnegre-misteri',fearKey='elfilnegre-presencia'
+const normalKey='elfilnegre-v1',pilotKey='elfilnegre-ossari',lostKey='elfilnegre-lost',fearKey='elfilnegre-presencia'
 let store=normalKey,pilot=false,direction=1
 let fleet=new Scooters()
-const available=()=>!lesson&&!depth.below&&!stairs&&[normalKey,lostKey,pilotKey].includes(store)
+const available=()=>!depth.below&&!stairs&&[normalKey,lostKey,pilotKey].includes(store)
 function syncRide(){
  world.vehicles.use(available()?fleet:undefined)
  $('walk').classList.toggle('riding',fleet.riding)
  world.torch.shadow.needsUpdate=true
 }
 function save(){
- if(!exists||lesson)return
- try{localStorage.setItem(store,JSON.stringify({scooters:fleet.save(),surfaced,monitor:input('monitor').checked,depth:depth.save(),lastWell,exhibits,expedition:expedition??undefined,found,ending,fear:fear?.data,frequency:input('fear').value,field,lampModel,stance:body.stance,mystery:story?.data,survey:survey.serialize(),direction,reverb:input('reverb').value,p,angle,pitch,passed,elapsed,light,mode,seen:[...seen],stairs,track:track.slice(-6000),settings:['vol','power','sensitivity'].map(k=>input(k).value),bob:input('bob').checked,mini:input('showmini').checked,footVolume:input('steps').value}));$('saveWarning').hidden=true}catch{$('saveWarning').hidden=false}
+ if(!exists)return
+ try{localStorage.setItem(store,JSON.stringify({scooters:fleet.save(),surfaced,monitor:input('monitor').checked,depth:depth.save(),exhibits,found,ending,fear:fear?.data,frequency:input('fear').value,field,lampModel,stance:body.stance,survey:survey.serialize(),direction,reverb:input('reverb').value,p,angle,pitch,passed,elapsed,light,mode,seen:[...seen],stairs,track:track.slice(-6000),settings:['vol','power','sensitivity'].map(k=>input(k).value),bob:input('bob').checked,mini:input('showmini').checked,footVolume:input('steps').value}));$('saveWarning').hidden=true}catch{$('saveWarning').hidden=false}
 }
 function restore(){
  try{
  const s=JSON.parse(localStorage.getItem(store)||'null')
  if(s&&[s.p.x,s.p.z,s.angle,s.pitch,s.elapsed,s.passed].every(Number.isFinite)&&(s.depth?.below?cells.has(tile(s.p)):locate(s.p).d<6)){
-  input('monitor').checked=!!s.monitor;surfaced=!!s.surfaced;depth=Depth.load(s.depth);lastWell=s.lastWell===1?1:0;exhibits=s.exhibits??[]
-  expedition=store===missionKey?Expedition.load(s.expedition):null
-  watch=false;breath=transition=0;found=s.found??0;ending=s.ending??-1
+  input('monitor').checked=!!s.monitor;surfaced=!!s.surfaced;depth=Depth.load(s.depth);exhibits=s.exhibits??[]
+  watch=false;transition=0;found=s.found??0;ending=s.ending??-1
   ;({p,angle,pitch,passed,elapsed,light,mode,track,stairs}=s)
   fleet=Scooters.load(s.scooters)
   if(!available()||surfaced)fleet.active=-1
   fear=store===fearKey?new Presence(s.fear):null
   input('fear').value=s.frequency??'1'
   field={...equipment(),...s.field}
-  lampModel=clamp(s.lampModel??0,0,expedition?1:2);if(expedition&&!expedition.charge[lampModel])light=false;body.reset(p,s.stance??0)
-  story=store===storyKey?Mystery.load(s.mystery):null
-  otherStep=Infinity
+  lampModel=clamp(s.lampModel??0,0,2);body.reset(p,s.stance??0)
   track=track??[]
   if(!s.survey&&mode===0)mode=3
   survey=Discovery.load(s.survey,track,depth.below?undefined:p)
@@ -122,7 +112,7 @@ function note(msg:string,seconds=3.1){$('tip').textContent=msg;tipTimer=elapsed+
 let locked=false,edgeX=0,edgeY=0,edgeStart=0,lookUntil=0
 try{
  const key=sessionStorage.getItem('elfilnegre-return')
- if(key&&[pilotKey,missionKey,storyKey,fearKey,lostKey].includes(key))store=key
+ if(key&&[pilotKey,fearKey,lostKey].includes(key))store=key
  sessionStorage.removeItem('elfilnegre-return')
 }catch{}
 if(!restore()&&store!==normalKey){store=normalKey;restore()}
@@ -165,42 +155,36 @@ function show(next:string){
   audio.volume(0);audio.stopPresence();save()
  }
  if(state==='home'){
-  $('resume').hidden=!exists;$('start').className=exists?'link':'primary'
-  $('pilot').querySelector('b')!.textContent=pilot?'Reiniciar la visita de l’ossari':'Visita de l’ossari'
-  const sub=store!==normalKey
+  const sub=store!==normalKey,cover=frontPage&&!sub
+  $('resume').hidden=!exists
+  $('resume').innerHTML=(surfaced?'Tornar a baixar':cover?'Continuar l’exploració':'Continuar')+' <span>→</span>'
   $('leave').hidden=!sub
-  $('start').hidden=$('choose').hidden=sub
-  $('pilot').hidden=sub&&!pilot
-  $('expedition').hidden=sub&&!expedition
-  $('expedition').querySelector('b')!.textContent=expedition?'Reiniciar l’expedició':'El quadern vermell'
-  $('dread').hidden=sub&&!fear
-  $('dread').querySelector('b')!.textContent=fear?'Reiniciar el terror':'La presència'
-  $('fearRow').hidden=!fear
-  $('story').hidden=sub&&!story
-  $('story').querySelector('b')!.textContent=story?'Reiniciar el misteri':'La segona ratlla'
-  $('lost').hidden=sub&&store!==lostKey
-  $('lost').innerHTML=store===lostKey?'Un altre punt a l’atzar <span>↗</span>':'Perdre’m a les fosques <span>Sense ajudes</span>'
-  $('plan').hidden=mode===2||mode===5&&!exists
-  $('plan').querySelector('span')!.textContent=mode===5?'Croquis':exists?'Plànol':'Plànol complet'
-  $('bookOpen').hidden=!exists||mode===2
-  $('paused').hidden=!exists;$('cover').hidden=exists
-  $('stat').textContent=distance(passed)+' recorreguts · '+seen.size+' de les 11 fites'
-  if(pilot)$('stat').textContent='Ossari · '+[5,6,7,8].filter(i=>seen.has(i)).length+' de 4 fites'
-  if(fear)$('stat').textContent='La presència · '+distance(passed)+' caminats'
-  if(expedition)$('stat').textContent='El quadern vermell · '+clock(Math.ceil(expedition.left))+(expedition.iron?' · Una vida':'')
-  if(story)$('stat').textContent=story.goal
-  if(mode===2)$('stat').textContent='Sense ajudes'
-  if(store===normalKey&&mode!==2)$('stat').textContent=distance(passed)+' caminats · '+atlas.knownDistance+' cartografiats'
-  $('practice').hidden=sub
-  $('home').classList.toggle('practicing',!!lesson)
-  $('paused').querySelector('h2')!.textContent=surfaced?'A la superfície':lesson?'Pràctica':'En pausa'
-  $('resume').innerHTML=(surfaced?'Tornar a baixar':'Continuar')+' <span>→</span>'
-  $('leave').innerHTML=(lesson?'Acabar la pràctica':'Tornar al menú principal')+' <span>↗</span>'
-  if(lesson)$('stat').textContent='Queden '+Math.ceil(lesson.left)+' s · Les proves no es desen'
+  $('choose').hidden=sub
   $('start').innerHTML=exists?'Tornar a començar <span>↗</span>':'Explorar les galeries <span>→</span>'
+  $('start').className=exists?'link':'primary'
+  $('fullPlan').hidden=mode===2||mode===5
+  $('fullPlan').innerHTML=(exists?'Plànol':'Plànol complet')+' <span>↗</span>'
+  for(const [id,key,title,restart] of [
+   ['lost',lostKey,'Perdre’m a les fosques','Un altre punt a l’atzar'],
+   ['dread',fearKey,'La presència','Reiniciar la presència'],
+   ['pilot',pilotKey,'Visita de l’ossari','Reiniciar la visita de l’ossari']
+  ]){
+   $(id).hidden=sub&&store!==key
+   $(id).querySelector('b')!.textContent=sub?restart:title
+  }
+  $('fearRow').hidden=!fear
+  $('plan').hidden=$('bookOpen').hidden=cover||!exists||mode===2
+  $('plan').querySelector('span')!.textContent=mode===5?'Croquis':'Plànol'
+  $('paused').hidden=cover;$('cover').hidden=!cover
+  $('paused').querySelector('h2')!.textContent=surfaced?'A la superfície':'En pausa'
+  $('stat').textContent=mode===2?'Sense ajudes'
+   :pilot?'Ossari · '+[5,6,7,8].filter(i=>seen.has(i)).length+' de 4 fites'
+   :fear?'La presència · '+distance(passed)+' caminats'
+   :distance(passed)+' recorreguts · '+atlas.knownDistance+' cartografiats'
  }
 }
 function play(){
+ frontPage=false
  // The first animation callback can follow a lengthy pause or a hidden page.
  last=performance.now()
  $('meter').hidden=!input('monitor').checked||mode===2
@@ -210,8 +194,6 @@ function play(){
   if(pilot){direction=1;pos.angle=yaw(pos,at(lower+3.4))}
   start(pos,mode,false,true);return
  }
- $('lesson').hidden=!lesson
- $('walk').classList.toggle('learning',!!lesson)
  exists=true;syncOrientation()
  $('mini').hidden=$('interact').hidden=true
  $('area').textContent=$('subtitle').textContent=''
@@ -228,7 +210,7 @@ function start(v:{x:number,z:number,angle:number},orient=mode,stair=false,keep=s
   fleet=new Scooters()
   depth=new Depth();exhibits=[];seen=new Set();field=equipment();survey=new Discovery()
  }else depth.below=false
- lastWell=0;found=0;ending=-1;watch=false;breath=transition=0
+ found=0;ending=-1;watch=false;transition=0
  world.hands.reset();world.moisture.reset()
  p={x:v.x,z:v.z};angle=v.angle;pitch=-.056;light=true
  elapsed=step=passed=lookUntil=0;track=[{...p}];mode=orient;lastNote=-1;auto=false
@@ -240,7 +222,7 @@ function start(v:{x:number,z:number,angle:number},orient=mode,stair=false,keep=s
 function popup(kind:string,title:string,panel:string,desc='',close='Tornar',done?:()=>void){
  returnTo=state==='walk'?'walk':'home'
  show('popup');$('kind').textContent=kind;$('title').textContent=title
- for(const k of ['confirmReset','options','choices','description','book','riddle','rubbing','kit','pad','brief','choice'])$(k).hidden=panel!==k
+ for(const k of ['confirmReset','options','origins','description','book','kit','pad','choice'])$(k).hidden=panel!==k
  $('description').textContent=desc
  $('accept').textContent=close;button('accept',done??back)
  ;(document.querySelector('.panel') as HTMLElement).scrollTop=0
@@ -276,7 +258,6 @@ function notebook(){
  }
  const editor=document.createElement('button')
  editor.textContent='Notes, croquis i fotografies  ↗';editor.onclick=journal;list.append(editor)
- if(expedition)entry('El quadern vermell',expedition.goal)
  if(fear){
   for(const v of relics.slice(0,found))entry(v.title,v.text)
   if(ending>=0)entry(endings[ending].title,endings[ending].text)
@@ -285,7 +266,6 @@ function notebook(){
  for(const i of exhibits)entry(museum[i].title+' · Documentat',museum[i].text+' Posició aproximada dins del joc.')
  if(field.notes)entry('Anotacions',field.notes)
  for(const i of field.rooms)if(rooms[i])entry(rooms[i].title+' · Ficció',rooms[i].desc)
- if(story)entry('La segona ratlla',story.goal+'\n'+remember(story))
  entry(atlas.knownDistance+' cartografiats',seen.size+' de les 11 fites del museu · '+survey.exits.size+' de les '+doors.length+' sortides')
  for(const pin of survey.pins)entry('⚑ '+pin.number+'   '+zone(pin),types[locate(pin).s.k]+' · Després de caminar '+distance(pin.walked))
  if(!seen.size&&!survey.exits.size&&!survey.pins.length&&!field.rooms.length)entry('Primera pàgina','Les fites i les sortides que descobreixis quedaran anotades aquí.')
@@ -311,7 +291,7 @@ function chart(partial:boolean,pos=atlas.pos){
 }
 function toggle(){
  if(fleet.riding)return
- if(depth.below||expedition||mode===2||mode===5||(story||fear)&&!stairs)return
+ if(depth.below||mode===2||mode===5||fear&&!stairs)return
  if(stairs){
   stairs.t=stairs.down?1:0;finishStairs()
   return
@@ -350,44 +330,7 @@ function finishStairs(){
  leaveSlot()
  if(done)popup('Has tornat a la superfície',title,'description',report,'Menú principal')
 }
-function beginMission(iron:boolean){
- store=missionKey;expedition=new Expedition(iron);lampModel=0
- start(at(327.5),3);pitch=-.25
- note('Obre la caixa i busca el pou I.',4)
-}
-button('expedition',()=>{
- if(store!==missionKey){
-  store=missionKey
-  if(restore()){play();return}
-  store=normalKey
- }
- input('iron').checked=!!expedition?.iron
- $('controlsExp').textContent=touch?'Toca la motxilla per veure les provisions, mirar el rellotge o canviar de llum. Mou el comandament fins a la vora per córrer.':'Prem I per veure les provisions, Y per mirar el rellotge, L per canviar de llum i Maj per córrer.'
- popup('Expedició  /  Ficció','El quadern vermell','brief','',expedition?'Reiniciar des del primer pou':'Començar l’expedició',()=>beginMission(input('iron').checked))
- $('consequence').textContent='Si s’acaba el temps, podràs reprendre la partida des de l’últim pou. Amb una sola vida, perdràs només aquesta expedició.'+(expedition?' Reiniciar substituirà la partida actual.':'')
-})
-function report(win:boolean){
- const e=expedition!
- const title=win?'El quadern ha tornat':e.iron?'Expedició perduda':'Temps exhaurit'
- const summary=win?'Has lliurat el quadern a la superfície. Al dors de l’última pàgina algú ha dibuixat un tercer pou. Has recorregut '+distance(passed)+' i et quedaven '+clock(Math.ceil(e.left))+'.':e.iron?'La partida d’aquesta expedició s’ha esborrat. Les altres continuen intactes.':'T’han vingut a buscar. Conserves el mapa, el quadern de camp i els objectes. Al pou t’esperen dues llums carregades.'
- if(!win&&!e.iron){
-  const q=gates[lastWell]
-  depth.below=false;p={x:q.x,z:q.z};angle=q.angle;pitch=-.18
-  e.left=720;e.charge=[100,100];e.fatigue=0;e.winded=false;light=true
-  watch=false;body.reset(p);track.push({...p});syncOrientation()
-  popup('Expedició  /  Rescat',title,'description',summary,'Reprendre des del pou')
-  return
- }
- exists=false
- try{localStorage.removeItem(missionKey)}catch{}
- leaveSlot()
- popup('Expedició  /  '+(win?'Completada':'Una vida'),title,'description',summary,'Tornar al menú')
-}
 button('watch',()=>use(()=>watch=!watch))
-button('refill',()=>use(()=>{
- if(expedition?.refill(lampModel)){light=true;world.hands.change();audio.click();note('Pila nova · 100 %')}
-}))
-button('drink',()=>use(()=>{if(expedition?.drink()){world.hands.reach();note('Has recuperat l’alè.')}}))
 function decide(i:number){
  ending=i;found=3
  resetPresence()
@@ -399,20 +342,12 @@ function decide(i:number){
 button('snap',()=>decide(0));button('record',()=>decide(1))
 function special(action=false){
  if(stairs)return ''
- if(expedition){
-  const k=expedition.next(p,depth.below)
-  if(k>=0){
-   if(action){world.hands.reach();audio.click();note(expedition.collect(k),4);syncOrientation();save()}
-   return caches[k].name
-  }
- }
  if(crosscut()){
   const {d,index}=closeBy(p,gates)
   if(d<1.83){
    const label=(depth.below?'Pujar':'Baixar')+' pel pou '+(index?'II':'I')
    if(action){
-    if(depth.below&&expedition?.found){report(true);return label}
-    lastWell=index;auto=false;depth.below=!depth.below;step=0;watch=false
+    auto=false;depth.below=!depth.below;step=0;watch=false
     const q=gates[index];p={x:q.x,z:q.z};angle=depth.below?heading+index*Math.PI:q.angle
     if(depth.below)depth.visit(p);else {survey.visit(p);track.push({...p})}
     pitch=-.115;body.reset(p);audio.click();world.hands.change()
@@ -471,7 +406,6 @@ function changeRide(i:number){
  syncRide();audio.ride(0);audio.click();save()
 }
 function interact(){
- if(lesson)return
  const scooter=nearbyRide()
  if(fleet.riding||scooter>=0){changeRide(scooter);return}
  if(stairs){toggle();return}
@@ -482,21 +416,18 @@ function interact(){
   popup('Sales ocultes  /  Ficció',room.title,'description',room.desc,'Continuar');return
  }
  if(d.d<2.1){
-  if(expedition){note('L’expedició es completa als pous de la galeria XVII.');return}
   survey.exits.add(d.index)
   auto=false;stairs={n:d.index,t:1,down:false,look:0};pitch=-.04
   p={...doors[d.index]};syncRide();note('Avança per pujar a la superfície.',3)
- }else if(story&&s.d<3.6&&s.index>=5&&s.index<=8){
-  examine(story,s.index)
  }else if(mode!==2&&s.d<3.6){
   seen.add(s.index);popup('Quadern  /  '+pad(s.index+1)+' de 11',places[s.index],'description',[info[s.index],...evidence(s.index).map(row=>row.join('  ·  '))].join('\n\n'),'Continuar')
  }
 }
 function leaveSlot(){
- lesson=null;surfaced=false;immersion(false)
- resetPresence();fear=null;expedition=null;depth=new Depth();exhibits=[];found=0;ending=-1;watch=false
+ frontPage=true
+ surfaced=false;immersion(false)
+ resetPresence();fear=null;depth=new Depth();exhibits=[];found=0;ending=-1;watch=false
  world.moisture.reset();world.hands.reset()
- story=null;otherStep=Infinity
  pilot=false;store=normalKey;auto=false;exists=false
  if(!restore()){fleet=new Scooters();field=equipment();body.reset(at(11));lampModel=0;mode=3;survey=new Discovery();p=at(11);track=[];seen.clear();passed=elapsed=0;light=true;stairs=null}
  syncOrientation();show('home');preview()
@@ -511,8 +442,8 @@ restartable('dread',fearKey,()=>{
  if(resume&&restore()){play();return}
  fear=new Presence()
  start(at(662),3)
- popup('Terror lliure  /  Ficció','La presència','description',
-  'Quan vas baixar, et van assegurar que series l’última persona a entrar. Fa una estona que sents passos darrere teu.\n\nExplora al teu ritme i troba una sortida. Pots fer marques de guix i fotografies, però alguna cosa pot alterar el camí de tornada. Busca una clau, un rodet i una gravadora entre l’entrada de l’ossari i la font.\n\nA la pausa pots ajustar la freqüència dels fenòmens o tornar a l’exploració lliure.','Baixar a les fosques')
+ popup('Terror  /  Ficció','La presència','description',
+  'Et van dir que entraries sol. Fa estona que sents passos darrere teu.\n\nBusca una clau, un rodet i una gravadora entre l’entrada de l’ossari i la font. Després, troba una sortida.','Baixar a les fosques')
 })
 function presence(game:Presence,dt:number,ds:number){
  const volume=+input('vol').value/100
@@ -541,81 +472,6 @@ function presence(game:Presence,dt:number,ds:number){
   }else audio.presence('breath',1)
  }else audio.presence(ev,+input('steps').value/100)
 }
-restartable('story',storyKey,()=>{
- const resume=store!==storyKey
- store=storyKey
- if(resume&&restore()){play();note(story!.goal,5);return}
- story=new Mystery()
- start(at(points[5]-3.2),3)
- popup('Relat de ficció  /  Ossari','La segona ratlla','description',
-  'Al quadern d’un picapedrer, una frase escrita dues vegades.\n\n«Si al pou hi arriben dues ratlles, una de les dues et segueix a tu.»\n\nExamina la llinda que tens al davant, les hagues i el mur restaurat. Recorda les tres marques i segueix el fil negre fins al pou.\n\n'+(touch?'Toca «Llegir la marca» a prop de cada pedra.':'Prem R o Espai a prop de cada pedra. Amb J pots consultar el quadern.'),'Entrar a l’ossari')
-})
-function remember(game:Mystery){
- return [5,6,7].map(i=>places[i]+'   '+(game.has(i)?glyphs[game.mark(i)]+' '+names[game.mark(i)]:'…')).join('\n')
-}
-function examine(game:Mystery,i:number){
- seen.add(i)
- if(i===5&&game.data.solved){
-  const summary='Creues la llinda. Al quadern hi ha la teva lletra i, a sota, una altra mà ha escrit «Demà et toca seguir-me a tu».\n\nHas recorregut '+distance(passed)+' i has trencat el bucle del pou.'
-  exists=false
-  try{localStorage.removeItem(storyKey)}catch{}
-  leaveSlot()
-  popup('Fi del relat','Una sola ratlla','description',summary,'Tornar al menú')
-  return
- }
- if(i!==8){
-  game.record(i)
-  const n=game.mark(i)
-  popup('Marques del picapedrer  /  '+game.count+' de 3',places[i],'description',names[n]+'. '+info[i]+'\n\n'+game.goal,'Continuar')
-  $('rubbing').hidden=false;$('rubbing').textContent=glyphs[n]
-  return
- }
- if(!game.data.solved){game.cross(points[8],0);syncOrientation()}
- if(!game.ready||!game.data.loops){
-  popup('La segona ratlla',places[i],'description',game.data.solved?game.goal:'El reflex de la llanterna continua movent-se quan t’atures.\n\n'+game.goal,'Continuar')
-  return
- }
- popup('La segona ratlla  /  El pou','Els tres solcs','riddle','','Apartar-me del pou')
- const answer:number[]=[]
- const buttons=Array.from($('glyphs').querySelectorAll('button'))
- const display=()=>{
-  $('sequence').textContent=[0,1,2].map(j=>glyphs[answer[j]]??'·').join(' ')
-  buttons.forEach((b,j)=>b.disabled=answer.includes(j))
- }
- $('memory').hidden=mode===2;($('memory') as HTMLDetailsElement).open=false
- $('markList').textContent=remember(game);$('reply').textContent=''
- display()
- buttons.forEach((button,j)=>button.onclick=()=>{
-  if(game.data.solved||answer.includes(j))return
-  $('reply').textContent='';answer.push(j);display()
-  if(answer.length<3)return
-  if(!game.enter(answer)){
-   $('reply').textContent='L’aigua esborra els signes. Prova un altre ordre.'
-   answer.length=0;display()
-   return
-  }
-  otherStep=Infinity;syncOrientation()
-  popup('La segona ratlla','El silenci del pou','description','A poc a poc, una de les dues ratlles es desfà en gotes negres.\n\n'+game.goal,'Tornar a la galeria')
-  returnTo='walk'
- })
-}
-function haunted(game:Mystery,along:number,offset:number){
- const event=game.cross(along,offset)
- if(event==='well'){
-  syncOrientation();save();note(game.goal,6)
- }
- if(event==='loop'){
-  // Keep the distance counter honest across the discontinuity.
-  const gate=study(8);p={x:gate.x,z:gate.z};angle=gate.angle;pitch=gate.pitch
-  survey.visit(p);track.push({...p});step=0;syncOrientation();save()
-  world.draw(p,angle,pitch,light,0,+input('power').value/100)
-  note('Tornes a ser davant del mateix pou. Examina el brocal.',5)
- }
- if(elapsed>=otherStep){
-  if(game.split)audio.step('stone',+input('steps').value/100*.88,1.34)
-  otherStep=Infinity
- }
-}
 restartable('pilot',pilotKey,()=>{
  const resume=!pilot
  pilot=true;store=pilotKey
@@ -627,7 +483,7 @@ restartable('pilot',pilotKey,()=>{
 function journal(){
  if(!exists||mode===2)return
  const prev=state==='popup'?returnTo:state
- popup('Expedició','Quadern de mà','pad','','Tornar')
+ popup('Exploració','Quadern de mà','pad','','Tornar')
  returnTo=prev
  input('notes').value=field.notes;drawInk()
  album()
@@ -675,19 +531,7 @@ function mark(kind:number){
 }
 function kit(){
  if(state!=='walk')return
- if(lesson)lesson.opened=true
- popup(lesson?'Pràctica  /  Prem «Tornar» per continuar':'Expedició','Equip','kit')
- $('pack').hidden=!expedition
- if(expedition){
-  const e=expedition
-  $('goal').textContent=e.goal
-  $('timeLeft').textContent=clock(e.left)+' restants · '+e.weight+' kg'+(e.iron?' · Una vida':'')
-  $('meters').textContent=e.charge.map((c,i)=>(i===lampModel?'◆ ':'◇ ')+lights[i]+'   '+Math.ceil(c)+' %').join('\n')+'\nFatiga   '+Math.round(e.fatigue*100)+' %'+(e.found?'\n✓ Quadern recuperat':'')
-  $('refill').textContent='Canviar pila · '+e.cells
-  $('drink').textContent='Beure · '+e.water
-  input('refill').disabled=!e.cells||e.charge[lampModel]>=100
-  input('drink').disabled=!e.water||!e.fatigue
- }
+ popup('Joc en pausa','Equip','kit')
  $('watch').hidden=fleet.riding
  $('watch').textContent=(watch?'Abaixar el braç':'Mirar el rellotge')+(touch?'':'  ·  Y')
  $('navigation').hidden=mode===2||!!stairs
@@ -695,7 +539,7 @@ function kit(){
   $(id).classList.toggle('on',on);$(id).setAttribute('aria-pressed',String(on))
   ;($(id) as HTMLButtonElement).disabled=!!stairs||fleet.riding&&id!=='needle'
  }
- $('lights').querySelectorAll('button').forEach((el,i)=>{el.hidden=!!expedition&&i===2;el.classList.toggle('on',lampModel===i)})
+ $('lights').querySelectorAll('button').forEach((el,i)=>el.classList.toggle('on',lampModel===i))
  ;($('undoMark') as HTMLButtonElement).disabled=!field.marks.length
 }
 button('gear',kit);button('sketch',journal)
@@ -705,11 +549,9 @@ button('squat',()=>use(()=>posture(1)));button('crawl',()=>use(()=>posture(2)))
 for(const [id,value] of [['leftLean',-1],['rightLean',1]] as const)button(id,()=>use(()=>{body.lean=body.lean===value?0:value}))
 for(const [i,id] of ['markLeft','markRight','markX','stack','undoMark'].entries())button(id,()=>use(()=>mark(i===4?-1:i)))
 $('lights').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>use(()=>equip(i)))
-function canLight(n=lampModel){return !expedition||expedition.charge[n]>0}
 function equip(n:number){
- if(expedition&&n>1)return
  if(lampModel!==n)world.hands.change()
- lampModel=world.model=n;light=canLight();note(lights[n]+(light?'':' · Pila esgotada'),1.6)
+ lampModel=world.model=n;light=true;note(lights[n],1.6)
 }
 function posture(n:number){
  if(fleet.riding){note('Baixa del patinet per canviar de postura.');return}
@@ -729,10 +571,8 @@ function lightButton(){
  $('torchLabel').textContent=light?'Apagar la llum':'Encendre la llum'
 }
 function torch(){
- light=!light&&canLight()
- lesson?.light(light)
+ light=!light
  lightButton()
- if(!canLight())note('Pila esgotada · Obre l’equip per canviar-la')
  audio.click()
 }
 button('hide',toggleHUD);button('torch',torch);button('interact',interact);button('guide',toggle)
@@ -745,34 +585,10 @@ function restartable(id:string,key:string,go:()=>void){
  })
 }
 restartable('start',normalKey,()=>start(at(11.1),mode,false,false))
-button('practice',()=>{
- if(exists){save();if(!$('saveWarning').hidden)return}
- lesson=new Practice();store='practice';lampModel=0
- start(at(11.1),3)
-})
-function train(delta:number,ds:number){
- if(!lesson)return
- lesson.tick(delta,ds,angleDelta(at(11.1).angle,angle))
- const {hint,count,total}=lesson.next(touch)
- if(!hint||lesson.left<=0){
-  leaveSlot()
-  popup('Pràctica  /  '+count+' de '+total,'Pràctica acabada','description',
-   (hint?'Pots repetir la pràctica al teu ritme.\n\n'+hint:'Ja controles la llanterna i el moviment. '+(touch?'Toca Ⅱ per fer una pausa.':'Prem P per fer una pausa i ? per consultar els controls.'))+'\n\nLa pràctica no modifica el quadern.','Menú principal')
-  return
- }
- const set=(id:string,v:string)=>{if($(id).textContent!==v)$(id).textContent=v}
- set('phase','Pràctica  /  '+(count+1)+' de '+total)
- set('seconds',Math.ceil(lesson.left)+' s')
- set('instruction',hint)
- $('lessonBar').style.width=(count/total*100)+'%'
- $('gear').classList.toggle('onTarget',hint.includes('motxilla'))
- $('torch').classList.toggle('onTarget',hint.includes('llanterna')||hint.includes('encendre'))
-}
 button('resume',play);button('menu',()=>show('home'))
 function miniOption(){input('showmini').disabled=!positioned(+input('orient').value)}
 input('orient').onchange=miniOption
 function controls(){
- input('orient').disabled=!!lesson
  input('orient').value=String(mode);input('lamp').value=String(lampModel)
  $('shortcuts').hidden=touch;$('touchIntro').hidden=!touch
  ;($('moreKeys') as HTMLDetailsElement).open=false
@@ -840,7 +656,8 @@ pick('Trobar un patinet elèctric','A peu',()=>{
  const v=fleet.approach()
  start(v);pitch=-.29;save()
 })
-button('choose',()=>popup(exists?'Conserva el quadern i el plànol':'Nova partida','Punt de partida','choices'))
+button('choose',()=>popup('Exploració lliure','Punt de partida','origins'))
+button('fullPlan',()=>{show('home');map()})
 function look(x:number,y:number,coarse=false){
  if(!x&&!y)return
  const k=+input('sensitivity').value*(coarse?.000053:.000025)
@@ -965,12 +782,12 @@ window.onkeydown=e=>{
  if(e.code==='KeyV')compass()
  if(/^Digit[1-4]$/.test(e.code))mark(+e.code.slice(5)-1)
  if(e.code==='KeyF')torch()
- if(e.code==='KeyL')equip((lampModel+1)%(expedition?2:3))
+ if(e.code==='KeyL')equip((lampModel+1)%3)
  if(e.code==='KeyZ')posture(1)
  if(e.code==='KeyX')posture(2)
  if(e.code==='KeyC'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleHUD()
  if(mode!==2&&e.code==='KeyN')input('showmini').checked=!input('showmini').checked
- if(e.code==='KeyG'&&!lesson)toggle()
+ if(e.code==='KeyG')toggle()
  if(e.code==='KeyR'||e.code==='Space'){e.preventDefault();interact()}
 }
 window.onkeyup=e=>keys.delete(e.code)
@@ -984,7 +801,7 @@ window.onresize=()=>{world?.resize();if(state==='atlas')atlas.paint();else if(st
 let roadSample:P|undefined
 function roadHUD(){
  const road=$('road')
- if(stairs||depth.below||!positioned(mode)||lesson){
+ if(stairs||depth.below||!positioned(mode)){
   road.hidden=true;roadSample=undefined;return
  }
  if(roadSample&&dist(p,roadSample)<1)return
@@ -997,9 +814,8 @@ const key=(k:string)=>keys.has(k)?1:0
 const angleDelta=(a:number,b:number)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
 function update(dt:number){
  elapsed+=dt
- world.hands.time=expedition?Math.ceil(expedition.left):elapsed
+ world.hands.time=elapsed
  world.hands.show=watch
- world.hands.energy=expedition?.charge[lampModel]??-1
  if(transition>0){transition=Math.max(0,transition-dt);$('veil').style.opacity=String(Math.min(1,transition*2.7))}
  if(!touch&&(edgeX||edgeY)&&!document.pointerLockElement){
   const n=dt*780*clamp((elapsed-edgeStart-.12)/.23)
@@ -1021,7 +837,7 @@ function update(dt:number){
  }else{
   const prev={x:p.x,z:p.z}
   const posture=depth.below?body.stance:Math.max(body.stance,forcedPosture(p))
-  const rate=posture===2?.63:posture===1?1.06:!expedition?.winded&&(key('ShiftLeft')||key('ShiftRight')||expedition&&touch&&Math.hypot(stickX,stickY)>.96)?3.7:pilot?1.32:1.72
+  const rate=posture===2?.63:posture===1?1.06:key('ShiftLeft')||key('ShiftRight')?3.7:pilot?1.32:1.72
   const len=Math.max(1,Math.hypot(f,strafe))
   const speed=dt*rate/len*(!depth.below&&s.s.k===3?.64:1)
   if(len>1.01||Math.abs(f)>.09||Math.abs(strafe)>.09)auto=false
@@ -1050,14 +866,6 @@ function update(dt:number){
   }
   ds=dist(prev,p)
   if(fear&&ending!==0)presence(fear,dt,ds)
-  if(expedition){
-   const was=light,e=expedition
-   light=e.tick(dt,ds/dt,light,lampModel)
-   if(was&&!light)note('Pila esgotada · Canvia de llum o obre la motxilla.',4)
-   if(e.left<=0){report(false);return}
-   if(elapsed>=breath&&e.fatigue>.18){audio.exhale(e.fatigue);breath=elapsed+2.7-e.fatigue*1.61}
-   if(Math.ceil(e.left+dt)>60&&e.left<=60)note('Et queda un minut.',4)
-  }
   if(depth.below)depth.visit(p)
   else {
   survey.visit(p)
@@ -1089,19 +897,14 @@ function update(dt:number){
   lastStep=passed
   const wet=depthMetres>0
   if(!stairs&&!wet&&(depth.below?damp(p)>.3:s.s.k===2||s.s.k===0))world.moisture.print(p,angle,depth.below)
-  if(story?.split&&!stairs){
-   // During the loop the echo shifts from just after the step to just before the next.
-   otherStep=elapsed+(story.data.loops?Math.max(.09,stride/speed-.095):.12)
-  }
   if(wet&&!stairs)world.splash(p)
   audio.step(stairs?'stone':wet?'water':'dirt',+input('steps').value/100,speed)
  }
  const d=closeBy(p,doors),site=closeBy(p,sites)
- if(!story&&proximity<.1)audio.drip(elapsed)
- if(story&&!stairs)haunted(story,local.along,local.offset)
+ if(proximity<.1)audio.drip(elapsed)
  if(!depth.below&&!stairs&&site.d<3.65&&!seen.has(site.index)){
   seen.add(site.index)
-  if(!story&&positioned(mode)&&lastNote!==site.index)note(places[site.index],2)
+  if(positioned(mode)&&lastNote!==site.index)note(places[site.index],2)
   lastNote=site.index
  }
  $('mini').hidden=!positioned(mode)||!!stairs||!input('showmini').checked
@@ -1122,11 +925,10 @@ function update(dt:number){
    $('subtitle').textContent=site.d<3.65?places[site.index]:local.stone>.8?'Pedrera':local.pool>.3?'La font':'Ossari municipal'
   }
  }
- if((story||fear||expedition||depth.below)&&!stairs)$('guide').hidden=true
+ if((fear||depth.below)&&!stairs)$('guide').hidden=true
  $('guide').classList.toggle('on',auto)
  $('interact').hidden=!!stairs||(d.d>=2.1&&site.d>=3.6)
  $('interact').textContent=(touch?'':'[R]  ')+(d.d<2.1?'Pujar a la superfície':'Examinar la fita')
- if(story&&site.index>=5&&site.index<=8&&d.d>=2.1)$('interact').textContent=(touch?'':'[R]  ')+(site.index===8?'Examinar el pou':site.index===5&&story.data.solved?'Travessar la llinda':'Llegir la marca')
  const here=stairs||depth.below?undefined:roomAt(p)
  if(here&&mode!==2){
   if(!field.rooms.includes(here.i)){
@@ -1138,9 +940,6 @@ function update(dt:number){
  if(depth.below){
   $('interact').hidden=true
   if(positioned(mode)){$('area').textContent='GALERIA XVII  /  −25 m';$('subtitle').textContent='Nivell inferior · Ficció'}
- }
- if(expedition&&mode!==2){
-  $('subtitle').textContent=clock(Math.ceil(expedition.left))+'  ·  '+Math.ceil(expedition.charge[lampModel])+' %'+(expedition.winded?' · Sense alè':'')
  }
  const task=special()
  if(task){$('interact').hidden=false;$('interact').textContent=(touch?'':'[R]  ')+task}
@@ -1163,11 +962,7 @@ function frame(t:number){
    const hz=world.quality.fps,msg=hz+' FPS'
    if($('meter').textContent!==msg){$('meter').textContent=msg;$('meter').classList.toggle('slow',hz<30)}
   }
-  if(delta>0){
-   const from=passed
-   update(Math.min(.09,delta))
-   if(lesson&&state==='walk')train(delta,passed-from)
-  }
+  if(delta>0)update(Math.min(.09,delta))
  }
  requestAnimationFrame(frame)
 }
@@ -1200,6 +995,6 @@ offline(()=>{
  if(state!=='home')return false
  save()
  if(!$('saveWarning').hidden)return false
- try{sessionStorage.setItem('elfilnegre-return',lesson?normalKey:store)}catch{return false}
+ try{sessionStorage.setItem('elfilnegre-return',store)}catch{return false}
  return true
 })

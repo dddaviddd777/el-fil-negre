@@ -126,22 +126,7 @@ tipMat.onBeforeCompile=shader=>{
 }
 const rails=new T.MeshStandardMaterial({roughness:.43,metalness:.43,vertexColors:true})
 const plain=new T.MeshStandardMaterial({roughness:.84,vertexColors:true,side:T.DoubleSide})
-const guideInk=plain.clone(),forkInk=plain.clone()
-function chalk(n:number){
- const canvas=document.createElement('canvas');canvas.width=canvas.height=128
- const ctx=canvas.getContext('2d')!
- ctx.lineCap=ctx.lineJoin='round'
- for(let r=0;r<3;r++){
-  ctx.beginPath();ctx.lineWidth=7-r*2;ctx.strokeStyle=['#311e18cd','#592d1b','#a8633b'][r]
-  if(!n)ctx.arc(64+r,64-r,48,0,Math.PI*2)
-  else for(const [x,y] of n===1?[[64,15],[118,108],[12,108],[64,15]]:[[64,8],[110,64],[64,118],[18,64],[64,8]])ctx.lineTo(x+r,y-r)
-  ctx.stroke()
- }
- const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace
- return tex
-}
-const marks=[0,1,2].map(chalk)
-const inscriptions=marks.map(map=>new T.MeshStandardMaterial({map,roughness:.96,alphaTest:.32,side:T.DoubleSide}))
+const guideInk=plain.clone()
 const railing=new T.MeshStandardMaterial({roughness:.65,metalness:.34,vertexColors:true})
 const patina=new T.MeshStandardMaterial({metalness:.57,roughness:.57,vertexColors:true})
 patina.onBeforeCompile=shader=>{
@@ -516,21 +501,7 @@ function prepare(){
     const len=Math.min(1.3,s.len-j),p=on(s,j+len*.5)
     if(dist(p,sites[5])<1.58)continue
     queue(p,b=>{
-     const along=s.run+j
      const steps=Math.max(2,Math.ceil(len/.099))
-     if(along>723&&along<757){
-      const f=b.pack(forkInk),base=f.p.length/3
-      for(let q=0;q<=steps;q++){
-       const t=j+q/steps*len,d=s.run+t
-       const side=clamp((d-725)/12)*clamp((757-d)/7)*(.48+.052*Math.sin(d*1.78))
-       for(const edge of [-1,1]){
-        const v=on(s,t,side+edge*(.031+.007*Math.sin(d*13)))
-        f.p.push(v.x,roof(v.x,v.z)-.009,v.z)
-        f.c.push(.042,.012,.008);f.u.push(0,0)
-       }
-       if(q)patch(f,base+(q-1)*2,2)
-      }
-     }
      const v=b.pack(guideInk),idx=v.p.length/3
      for(let q=0;q<=steps;q++){
       for(const sign of [-1,1]){
@@ -612,7 +583,6 @@ function prepare(){
    if(i>=6&&i<=8){
     const base=ground(x,z)
     const foot=y-h*.5-base
-    if(i===6||i===7)b.item(plane,inscriptions[i-5],x-.078*Math.sin(face),base+foot-.264,z+.078*Math.cos(face),.19,.19,1,face)
     b.box(rough,x,base+foot*.5,z,.34,foot+.02,.144,face,0xc9baa1)
     b.box(old,x,base+foot-.047,z,.421,.096,.176,face,0xa69680)
     b.box(old,x,base+.075,z,.419,.18,.196,face,0x7d715d)
@@ -760,8 +730,6 @@ function prepare(){
    v.idx.push(idx,idx+1,idx+2,idx,idx+2,idx+3)
    }
   }
-  const sigil=offset(1.026,-.504)
-  b.item(plane,inscriptions[0],sigil.x,g+1.18,sigil.z,.205,.205,1,a)
   const pos=offset(0,-.496)
   b.box(old,pos.x,g+2.118,pos.z,2.064,.472,.151,a,0xebd8b7)
   // Crumbled lower arris. Vary the mortar colour and depth without covering the inscription.
@@ -883,10 +851,7 @@ function arch(p:P,angle:number){
  })
 }
 export class World{
- thread(enabled:boolean,order?:number[],split=false){
-  guideInk.visible=enabled;forkInk.visible=enabled&&split
-  inscriptions.forEach((v,i)=>{v.visible=!!order;if(order)v.map=marks[order[i]]})
- }
+ thread(enabled:boolean){guideInk.visible=enabled}
  scene=new T.Scene()
  private tools={slabs,old,rubble,rock,floor,iron:patina,plain,lamps,batch:()=>new Batch()}
  private layer?:ReturnType<typeof quarry>
@@ -895,7 +860,7 @@ export class World{
  private items=items(this.tools)
  below=false
  get surfaces(){return this.below&&this.layer?new Map([[0,this.layer.group]]):this.chunks}
- showLayer(below:boolean,accessible:boolean,taken?:number[],relic=-1){
+ showLayer(below:boolean,accessible:boolean,relic=-1){
   this.shadowWidth=0
   this.below=below
   if(below&&!this.layer){
@@ -907,7 +872,7 @@ export class World{
   for(const g of this.chunks.values())g.visible=!below
   this.shafts.visible=accessible&&!below
   this.exhibits.visible=!below
-  this.items.forEach((v,i)=>v.visible=i<4?!!taken&&!taken.includes(i)&&below===(i>0):!below&&relic===i-4)
+  this.items.forEach((v,i)=>v.visible=!below&&relic===i)
  }
  camera=new T.PerspectiveCamera(73,1,.038,39)
  lantern=new Lantern(this.camera)

@@ -25,29 +25,37 @@
   <div id="cover">
    <h1>El fil negre</h1>
    <div class="sub">Catacumbes de París</div>
-   <p>El plànol es dibuixa amb cada passa. Explora amb guix i brúixola o perd-te sense cap pista.</p>
   </div>
   <div id="paused" hidden><h2>En pausa</h2><p id="stat"></p></div>
   <button id="update" class="link" hidden>Desar i actualitzar <span>Nova versió ↗</span></button>
   <button id="resume" class="primary" hidden>Continuar <span>→</span></button>
-  <button id="start" class="primary">Explorar les galeries <span>→</span></button>
-  <button id="practice" class="link">Practicar els controls <span>60 s ↗</span></button>
-  <button id="lost" class="link">Perdre’m a les fosques <span>Sense ajudes</span></button>
-  <button id="dread" class="link"><b>La presència</b><span>Terror lliure</span></button>
-  <button id="expedition" class="link"><b>El quadern vermell</b><span>Supervivència</span></button>
-  <button id="story" class="link"><b>La segona ratlla</b><span>Misteri</span></button>
-  <button id="pilot" class="link"><b>Visita de l’ossari</b><span>150 m ↗</span></button>
+  <nav id="modes" aria-label="Modes de joc">
+   <button id="lost">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M16 1v5m0 20v5M1 16h5m20 0h5M9 23l4-10 10-4-4 10zM13 13l6 6"/></svg>
+    <b>Perdre’m a les fosques</b>
+   </button>
+   <button id="dread">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M1 16Q16-2 31 16 16 34 1 16Z"/><circle cx="16" cy="16" r="6.5"/><path d="M16 13v6M6 6l2 3m8-6v4m10-1-2 3"/></svg>
+    <b>La presència</b>
+   </button>
+   <button id="pilot">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 28v-4l-3-1q-2-1-1-6Q4 14 6 9c3-8 17-8 20 0q2 5-1 8 1 5-1 6l-3 1v4zM14 25v3m4-3v3m-3-7 1-2 1 2"/><circle cx="11.5" cy="15" r="2.6"/><circle cx="20.5" cy="15" r="2.6"/></svg>
+    <b>Visita de l’ossari</b>
+   </button>
+  </nav>
   <button id="leave" class="link" hidden>Tornar al menú principal <span>↗</span></button>
-  <button id="choose" class="link">Triar punt de partida <span>↗</span></button>
-
-  <div class="tools"><button id="plan"><svg><use href="#map-icon"/></svg> <span>Plànol complet</span></button><button id="bookOpen">Quadern</button><button id="settings">Controls i opcions</button></div>
+  <div class="tools">
+   <button id="choose"><svg aria-hidden="true"><use href="#map-icon"/></svg>Punt de partida</button>
+   <button id="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h6m4 0h8"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="11" cy="18" r="2"/></svg>Controls i opcions</button>
+   <button id="plan" hidden><span>Plànol</span></button>
+   <button id="bookOpen" hidden>Quadern</button>
+  </div>
   <div id="saveWarning" hidden>El navegador no ha pogut desar la partida. Si tanques el joc pots perdre el progrés.</div>
-  <div id="credit">0.17.1 · Reconstrucció interpretativa · <b id="total"></b> + XVII</div>
+  <div id="credit">0.18.0 · <b id="total"></b> de galeries</div>
  </div>
 </section>
 <section id="walk" hidden>
  <output id="meter" hidden></output>
- <aside id="lesson" hidden><div class="tag"><span id="phase"></span><span id="seconds"></span></div><div id="instruction" aria-live="polite"></div><div id="lessonBar"></div></aside>
  <div id="status"><span id="area"></span><b id="subtitle"></b>
   <div id="road" aria-label="Carrer proper a la superfície" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v3m0 6v11M4 5h13l4 3-4 3H4zM8 22h8"/></svg><span lang="fr" id="roadName"></span></div>
  </div>
@@ -80,30 +88,16 @@
  <div class="panel">
   <button class="close round" id="close" aria-label="Tancar">×</button>
   <div class="tag" id="kind"></div><h2 id="title"></h2>
-  <div id="choices" hidden></div>
+  <div id="origins" hidden>
+   <button id="start" class="primary">Explorar les galeries <span>→</span></button>
+   <button id="fullPlan" class="link">Plànol complet <span>↗</span></button>
+   <div id="choices"></div>
+  </div>
   <div id="book" hidden></div>
-  <div id="riddle" hidden>
-   <p>Hi ha tres solcs al brocal. Traça les marques en l’ordre en què apareixen de l’entrada al pou.</p>
-   <div id="sequence" aria-live="polite"></div>
-   <div id="glyphs"><button>○<small>Cercle</small></button><button>△<small>Triangle</small></button><button>◇<small>Rombe</small></button></div>
-   <p id="reply" aria-live="polite"></p>
-   <details id="memory"><summary>Consultar el quadern</summary><p id="markList"></p></details>
-  </div>
-  <div id="brief" hidden>
-   <p>Un topògraf ha deixat un quadern a la cambra est de la galeria XVII. Tens 12 minuts per recuperar-lo i tornar a pujar per un dels dos pous.</p>
-   <p>Obre la caixa que tens al davant. Baixa pel pou I, avança fins a la placa EST i gira a l’esquerra. Les piles duren més amb el feix obert. Atura’t si et falta l’aire.</p>
-   <p id="controlsExp">Obre l’equip amb la motxilla o T. Prem I per veure les provisions, Y per mirar el rellotge i L per canviar de llum.</p>
-   <label><input id="iron" type="checkbox"> Una sola vida</label>
-   <p id="consequence"></p>
-  </div>
   <div id="choice" hidden>
     <p id="decision"></p><div class="pair"><button id="snap">Trencar la cinta</button><button id="record">Gravar la meva veu</button></div>
   </div>
   <div id="kit" hidden>
-   <div id="pack" hidden><h4 id="timeLeft"></h4><p id="goal"></p>
-    <div id="meters"></div>
-    <div class="pair"><button id="refill"></button><button id="drink"></button></div>
-   </div>
    <button id="watch" class="link">Mirar el rellotge <kbd>Y</kbd></button>
    <h4>Moviment</h4>
    <div class="pair"><button id="squat">Ajupir-me <kbd>Z</kbd></button><button id="crawl">Arrossegar-me <kbd>X</kbd></button>
@@ -120,7 +114,7 @@
    </div>
   </div>
   <div id="pad" hidden>
-   <label for="notes">Notes de l’expedició</label>
+   <label for="notes">Notes de camp</label>
    <textarea id="notes" rows="3" maxlength="4000" placeholder="Després de la volta de pedra, a mà esquerra…"></textarea>
    <h4>Croquis a mà alçada</h4>
    <canvas id="draft" width="800" height="510" aria-label="Dibuixa el recorregut a mà"></canvas>
@@ -182,7 +176,6 @@
     <p class="note" id="installHint">Les partides es desen en aquest navegador. A l’iPhone o l’iPad, obre la versió web a Safari i tria «Compartir» → «Afegir a la pantalla d’inici».</p>
     <p class="note">Els espais i els accessos són una interpretació per al joc. Les distàncies són virtuals. No serveix per orientar-se al subsòl real.</p>
   </div>
-  <div id="rubbing" hidden></div>
   <div id="confirmReset" hidden><p>Es perdran la posició, el plànol, les anotacions i les fotos d’aquesta partida. Les altres partides es conservaran.</p><button id="erase" class="link">Esborrar i començar de zero <span>↗</span></button></div>
   <p id="description" hidden></p>
   <button id="accept" class="primary">Tornar</button>

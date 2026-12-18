@@ -2,7 +2,7 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import {clamp} from './level.ts'
 import {painted,random} from './materials.ts'
-import {clock} from './expedition.ts'
+const clock=(n:number)=>[Math.floor(n/60),Math.floor(n%60)].map(v=>String(v).padStart(2,'0')).join(':')
 
 // Bake each glove and its sleeve into a single draw call. All dimensions in metres.
 function glove(material:T.Material,left=false){
@@ -51,7 +51,7 @@ function glove(material:T.Material,left=false){
  return new T.Mesh(geom,material)
 }
 export class Hands{
- time=0;energy=-1;show=false
+ time=0;show=false
  private mat:T.MeshMatcapMaterial
  private right:T.Mesh
  private left:T.Mesh
@@ -71,16 +71,16 @@ export class Hands{
  change(){this.swing=.41}
  reach(){this.take=.67}
  private dial(){
-  const stamp=clock(this.time)+Math.ceil(this.energy)
+  const stamp=clock(this.time)
   if(stamp===this.stamp)return
   this.stamp=stamp
   const c=(this.face.image as HTMLCanvasElement).getContext('2d')!
   c.save();c.fillStyle='#102222';c.fillRect(0,0,512,512)
-  c.translate(256,256);c.fillStyle=this.energy>=0&&this.time<60?'#ff8e69':'#b4eace'
+  c.translate(256,256);c.fillStyle='#b4eace'
   for(let i=0;i<60;i++){c.fillRect(-2,-249,i%5?3:7,i%5?11:27);c.rotate(Math.PI/30)}
-  c.textAlign='center';c.font='bold 95px monospace';c.fillText(clock(this.time).replace(' ∶ ',':'),0,22)
-  c.font='bold 34px monospace';c.fillText(this.energy<0?'TEMPS':'RESTANT',0,-93)
-  c.fillText(this.energy<0?'PARIS  XIV':Math.ceil(this.energy)+' %',0,114)
+  c.textAlign='center';c.font='bold 95px monospace';c.fillText(clock(this.time),0,22)
+  c.font='bold 34px monospace';c.fillText('TEMPS',0,-93)
+  c.fillText('PARIS  XIV',0,114)
   c.restore();this.face.needsUpdate=true
  }
  update(c:T.PerspectiveCamera,props:T.Group[],model:number,visible:boolean,lit:boolean,dt:number){

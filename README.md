@@ -4,7 +4,7 @@
 
 [![Codi QR per jugar al mòbil](docs/juga.png)](https://dddaviddd777.github.io/el-fil-negre/)
 
-Escaneja el codi amb la càmera del mòbil o obre l’enllaç a l’ordinador. El navegador ha de ser compatible amb WebGL 2. Per començar, tria **Practicar els controls** o **Visita de l’ossari**. La partida es desa en aquest navegador i dispositiu. Si canvies de mòbil o d’ordinador, començaràs amb un quadern diferent.
+Escaneja el codi amb la càmera del mòbil o obre l’enllaç a l’ordinador. El navegador ha de ser compatible amb WebGL 2. Per començar, tria **Visita de l’ossari**. La partida es desa en aquest navegador i dispositiu. Si canvies de mòbil o d’ordinador, començaràs amb un quadern diferent.
 
 - A l’ordinador, camina amb **WASD** i mira al voltant amb el ratolí. **F** controla la llanterna i **C** mostra o amaga els controls.
 - Al mòbil, camina amb el polze esquerre i arrossega la vista amb el dret. Toca la llanterna per canviar la llum.
@@ -12,20 +12,28 @@ Escaneja el codi amb la càmera del mòbil o obre l’enllaç a l’ordinador. E
 
 Joc d’exploració en primera persona en català. La partida és local i no necessita cap compte. L’objectiu és sortir a la superfície. També pots caminar sense cap límit de temps i examinar les onze fites del quadern.
 
+## Edició 0.18.0 · Tres maneres de baixar
+
+- **Perdre’m a les fosques** comença en una galeria aleatòria sense pistes d’orientació.
+- **La presència** combina l’exploració amb un relat de terror i dos desenllaços.
+- **Visita de l’ossari** recorre 150 metres entre la pedrera i la font, amb quatre fites.
+
+A **Punt de partida** pots començar l’exploració lliure, consultar el plànol o anar directament a una galeria. A **Controls i opcions** trobaràs les tecles i els gestos. Les partides de les modalitats retirades es conserven al navegador i queden fora del menú de la versió actual.
+
 ## Edició 0.17.1 · Els carrers i l’aigua
 
 - Al costat de la icona del pal indicador hi apareix el nom del carrer de superfície més proper del plànol, fins a 46 metres. És una referència aproximada. El nom s’amaga amb **C** i en els modes sense posició. Es conserven les plaques històriques.
 - El so del motor elèctric canvia amb la velocitat de les rodes i l’accelerador. En deixar anar el gas, només sentiràs el rodolament i, si escau, els esquitxos.
-- Per provar-lo, obre **Triar punt de partida → La galeria inundada**. Trobaràs un patinet davant teu. Les rodes fan ones i la velocitat baixa progressivament fins als 12 km/h. En sortir de l’aigua, podràs tornar als 24 km/h. El límit de fondària del joc és de 10 cm.
+- Per provar-lo, obre **Punt de partida → La galeria inundada**. Trobaràs un patinet davant teu. Les rodes fan ones i la velocitat baixa progressivament fins als 12 km/h. En sortir de l’aigua, podràs tornar als 24 km/h. El límit de fondària del joc és de 10 cm.
 
 ## Edició 0.17.0 · Els patinets de la pedrera
 
-A **Explorar les galeries**, camina uns cinc metres per l’avinguda de Montsouris. Veuràs un patinet a la dreta. Si vols anar a buscar-lo més endavant, obre **Triar punt de partida → Trobar un patinet elèctric**. Aquesta opció et porta a prop del primer patinet, fins i tot si l’has aparcat en un altre lloc.
+A **Punt de partida → Explorar les galeries**, camina uns cinc metres per l’avinguda de Montsouris. Veuràs un patinet a la dreta. Si vols anar a buscar-lo més endavant, obre **Punt de partida → Trobar un patinet elèctric**. Aquesta opció et porta a prop del primer patinet, fins i tot si l’has aparcat en un altre lloc.
 
 - Acosta-t’hi i prem **R** per pujar-hi. Accelera amb **W**, frena amb **S** i gira amb el ratolí o amb **A / D**. El velocímetre arriba als 24 km/h. En deixar anar l’accelerador, perds velocitat progressivament.
 - Al mòbil, toca **Pujar al patinet**. Mou el comandament cap amunt per accelerar, cap avall per frenar i cap als costats per girar.
 - Prem **R** o toca **Baixar del patinet** per aparcar-lo. El joc en desa la posició. Si surts mentre el condueixes, quan tornis estaràs al manillar amb el motor aturat.
-- Hi ha 19 patinets a les galeries del nivell superior, repartits entre el recorregut del museu, la galeria inundada i els accessos virtuals. Els trobaràs durant l’exploració lliure, la visita de l’ossari i el mode sense ajudes. Els passos baixos, les escales i la galeria XVII es fan a peu. La pràctica i els reptes narratius es mantenen a peu.
+- Hi ha 19 patinets a les galeries del nivell superior, repartits entre el recorregut del museu, la galeria inundada i els accessos virtuals. Els trobaràs durant l’exploració lliure, la visita de l’ossari i el mode sense ajudes. Els passos baixos, les escales i la galeria XVII es fan a peu. La presència es juga a peu.
 - Els controls apareixen en començar l’exploració. Amb **C** els pots amagar o recuperar sense interrompre la partida. Per ajupir-te prem **Z**. La llanterna conserva el feix normal.
 
 ## Edició 0.16.1 · Càrrega al navegador
@@ -34,8 +42,7 @@ El joc mostra el progrés mentre descarrega les textures i obre el menú quan le
 
 ## Edició 0.16.0 · Primera baixada i visita de l’ossari
 
-- **0.14 · Practicar els controls** ofereix fins a un minut de pràctica a l’entrada, amb instruccions de teclat i ratolí o tàctils. Pots sortir-ne des de la pausa. El temps s’atura als menús. Les proves no modifiquen la partida que tenies desada.
-- **0.14 · Quadern de camp** conserva notes, fotos, croquis, senyals, banderoles, fites i trams descoberts en tornar a la superfície durant l’exploració lliure o la visita de l’ossari. **Tornar a baixar** inicia una caminada nova amb el mateix quadern. **Tornar a començar** demana confirmació. Amb **Triar punt de partida** canvies de lloc, reinicies el rastre del passeig i conserves les descobertes.
+- **0.14 · Quadern de camp** conserva notes, fotos, croquis, senyals, banderoles, fites i trams descoberts en tornar a la superfície durant l’exploració lliure o la visita de l’ossari. **Tornar a baixar** inicia una caminada nova amb el mateix quadern. **Tornar a començar** demana confirmació. Amb **Punt de partida** canvies de lloc, reinicies el rastre del passeig i conserves les descobertes.
 - **0.15 · Els 150 metres** incorporen la llinda desgastada, la placa dels Innocents en cinc línies, ossos de relleu variable, envelliment del brocal i de la barana, i canvis de ressò. A les fites 06 a 09, **J** separa els elements documentats, les estimacions i la ficció. Per observar els tres enquadraments, tria les fites 06, 07 i 09. Prem C per amagar la interfície i mantenir el feix. Les fonts de cada fita figuren a l’apartat de la visita curta.
 - **0.16 · Rendiment i connexió** ajusta el detall segons la distància, reutilitza reflexos quan la càmera està quieta i redueix la resolució si la mitjana sostinguda baixa de 30 fotogrames per segon. A **Controls i opcions**, activa el comptador i comprova l’estat de la descàrrega. La versió web mostra **Instal·lar el joc** quan el navegador ho ofereix. Després d’una primera descàrrega completa, torna a obrir la mateixa adreça per jugar sense xarxa.
 - Quan hi ha una nova edició preparada, el menú ofereix **Desar i actualitzar**. La 0.13.1 encara no tenia aquest botó. En passar d’aquesta edició a la 0.16.0, deixa acabar la descàrrega i tanca totes les pestanyes del joc abans de tornar-lo a obrir. Mantén el mateix perfil, adreça i port per conservar els desaments. El fitxer independent no necessita instal·lació ni es pot actualitzar automàticament.
@@ -45,7 +52,7 @@ El joc mostra el progrés mentre descarrega les textures i obre el menú quan le
 La branca `main` conté el projecte. Cada canvi a `main` executa les proves i compila la PWA. La publicació és manual per poder provar els canvis abans d’actualitzar l’enllaç públic.
 
 1. Revisa la versió de `package.json`, `package-lock.json` i `public/index.html`. Fes les comprovacions locals i envia els canvis a `main`.
-2. Identifica el canvi validat amb una etiqueta com `v0.17.1`.
+2. Identifica el canvi validat amb una etiqueta com `v0.18.0`.
 3. A **Actions → El fil negre · GitHub Pages → Run workflow**, selecciona `main`. El procés torna a fer les proves i publica el contingut de `dist` si han passat.
 4. Comprova l’enllaç del joc i la represa de la partida. Si tens una versió anterior oberta, tria **Desar i actualitzar** al menú quan aparegui l’opció.
 
@@ -55,7 +62,7 @@ Una vegada compilat el joc, executa `npm run check` i `npm test`. Per a les prov
 
 | Prova | Ordre |
 | --- | --- |
-| Pràctica, quadern i tornada a la superfície | `node --experimental-strip-types test/practice.cjs` i repeteix amb `touch` |
+| Menú, partides anteriors, quadern i tornada a la superfície | `node --experimental-strip-types test/menu.cjs` i repeteix amb `touch` |
 | Visita d’anada i tornada amb les quatre fites | `node --experimental-strip-types test/ossuary.cjs long` |
 | Motor elèctric en sec i en aigua, frenada i silenci en aturar-se | `node test/motor.cjs` |
 | So de les passes i retorn del so | `node test/acoustics.cjs` |
@@ -63,7 +70,7 @@ Una vegada compilat el joc, executa `npm run check` i `npm test`. Per a les prov
 | Conducció, frenada, aparcament i represa | `node --experimental-strip-types test/scooter.cjs` i `node --experimental-strip-types test/scooter.cjs touch` |
 | Requisits d’instal·lació i manifest del joc | `node test/install.cjs` |
 | Sortida i represa sense xarxa | `node test/browser.cjs` |
-| Actualització des del menú, represa i càrrega sense xarxa | `node test/upgrade.cjs`. Per provar també la migració, indica amb `OLD_DIST` la carpeta dist de la 0.13.1, la 0.16.0, la 0.16.1 o la 0.17.0 |
+| Actualització des del menú, represa i càrrega sense xarxa | `node test/upgrade.cjs`. Per provar també la migració, indica amb `OLD_DIST` la carpeta dist de la 0.13.1, la 0.16.0, la 0.16.1, la 0.17.0 o la 0.17.1 |
 | Fites il·luminades i canvi d’orientació | `node --experimental-strip-types test/performance.cjs touch` |
 | Enquadraments fixos | `node --experimental-strip-types test/views.cjs`. La variable `SHOTS` indica on desar les captures |
 
@@ -79,7 +86,7 @@ Mou el ratolí per mirar al voltant sense prémer cap botó. Durant la partida, 
 - **F** encén o apaga la llum. El botó de la llanterna també mostra l’acció disponible.
 - **?** obre la guia i posa el joc en pausa. **C** amaga o recupera els controls.
 
-## Edició 0.13 · El quadern vermell i Torn 17
+## Edició 0.13 · Torn 17
 
 També pots generar una còpia per validar el joc en local. L’HTML independent funciona obrint-lo amb un navegador que admeti WebGL 2. La carpeta **dist** és la versió PWA. L’exploració lliure conserva les piles il·limitades. Cada modalitat desa la partida al navegador de manera independent.
 
@@ -87,27 +94,13 @@ També pots generar una còpia per validar el joc en local. L’HTML independent
 
 El minimapa deixa de repintar-se amb la càmera quieta. La llanterna reutilitza el mapa d’ombres quan l’escena i el feix són estables. El mostreig del terra i el sostre comparteix els càlculs de proximitat. L’ajust de resolució també respon als fotogrames lents. Els desaments previs mantenen la seva numeració de trams.
 
-### 0.10 · El quadern vermell
-
-Tria **El quadern vermell** al menú. L’expedició comença a tocar del pou I. Recupera el quadern a la cambra est de la galeria XVII i torna per qualsevol dels dos pous. Tens dotze minuts de simulació. Els menús i el mapa aturen el rellotge. La partida es desa en pausar i quan canvies de nivell.
-
-| Acció | Teclat | Pantalla tàctil |
-|---|---|---|
-| Recollir provisions, llegir o canviar de nivell | R o Espai | Botó d’acció |
-| Veure els recursos i l’objectiu | I o T | Motxilla |
-| Mirar el rellotge | Y | Motxilla → Mirar el rellotge |
-| Alternar les dues llums | L | Motxilla → Il·luminació |
-| Córrer | Maj mentre avances | Desplaça el comandament fins a la vora durant l’expedició |
-
-La llanterna i el llum de mina consumeixen piles separades. Apagar la llum estalvia càrrega. La fatiga limita la cursa i augmenta el ritme respiratori. Recupera’t caminant, aturant-te o bevent aigua. Sense temps, el rescat et retorna al darrer pou amb els objectes, dues piles carregades i el mapa. **Una sola vida** esborra aquesta expedició quan s’esgota el temps. Reiniciar des de la pausa també substitueix la partida de l’expedició.
-
 ### 0.11 · Primera persona
 
 Guants, mànigues i rellotge modelats en 3D. S’han animat el canvi de llum i el gest de recollir objectes. La pedra combina les fotografies originals d’1K amb una capa de gra procedural de 2.048 × 2.048, reflexos variables i condensació. La llum rebotada és aproximada. Hi ha gotes de sostre i empremtes temporals en trams de terra humida.
 
 ### 0.12 · Dues plantes
 
-Per visitar la zona nova amb calma, tria **Triar punt de partida → Pous de la galeria XVII**. Acosta’t a la reixa i prem R o Espai. La galeria inferior és un espai fictici amb 126 trams en quadrícula i dos pous sota el traçat de la pedrera. L’atles, el rastre i les banderoles es mostren per planta. L’opció **Carrers** afegeix el nom d’una via propera quan hi ha una etiqueta a prop i la posició està activada. Les ubicacions són aproximades. Els 18,26 km corresponen a la xarxa superior. La galeria XVII se suma a aquesta xarxa. La línia del ramal 63 passa al voltant del pilar de la llinda i respecta els desaments previs.
+Per visitar la zona nova amb calma, tria **Punt de partida → Pous de la galeria XVII**. Acosta’t a la reixa i prem R o Espai. La galeria inferior és un espai fictici amb 126 trams en quadrícula i dos pous sota el traçat de la pedrera. L’atles, el rastre i les banderoles es mostren per planta. L’opció **Carrers** afegeix el nom d’una via propera quan hi ha una etiqueta a prop i la posició està activada. Les ubicacions són aproximades. Els 18,26 km corresponen a la xarxa superior. La galeria XVII se suma a aquesta xarxa. La línia del ramal 63 passa al voltant del pilar de la llinda i respecta els desaments previs.
 
 El menú també permet saltar a les interpretacions de la **cripta del Sacellum** i la **làmpada sepulcral**. Són dos elements documentats del [recorregut aprofundit del museu](https://catacombes.paris.fr/professionnel-du-tourisme). La representació de l’altar i de la copa s’inspira en les [descripcions de Paris Musées](https://www.parismusees.paris.fr/sites/default/files/medias/fichiers/2019-01/cp_catacombes_nouvelle_sortie.pdf#page=4). La ubicació, les proporcions i la geometria dins el joc són interpretatives. Els dos apunts de patrimoni es desen separadament de les onze fites originals.
 
@@ -115,11 +108,11 @@ El menú també permet saltar a les interpretacions de la **cripta del Sacellum*
 
 A **La presència**, explora el tram entre l’entrada de l’ossari i la font. Busca una clau, un rodet i una gravadora. Pots ajornar la decisió final o triar un dels dos desenllaços. Consulta els apunts amb J. La figura segueix el camí que has recorregut i reacciona al feix. Les passes es posicionen en 3D. La distància recorreguda i els revolts de la galeria determinen el retard, el filtratge i el volum. Es recomana fer la prova amb auriculars.
 
-Les proves de simulació es troben a **test/versions.test.mjs**. Amb Playwright disponible i Chrome instal·lat, executa `node test/browser.cjs` per comprovar el funcionament sense xarxa. Després de generar l’HTML independent, executa `node --experimental-strip-types test/release.cjs` i repeteix-ho afegint `touch` per a la simulació tàctil. Les proves de navegador utilitzen perfils temporals i preparen desaments específics per comprovar les escenes.
+Amb Playwright i Chrome, executa `node --experimental-strip-types test/release.cjs` per comprovar tots dos finals de La presència. Afegeix `touch` per simular els controls tàctils. La prova `node --experimental-strip-types test/walk.cjs` recorre la galeria XVII entre els dos pous i visita els dos monuments.
 
 ## Edició 0.9 · Galeries, expedicions i terror
 
-Aquesta entrega integra la 0.7, la 0.8 i la 0.9. Obre **Explorar les galeries** per jugar tranquil·lament o **La presència** per activar el terror lliure. **Perdre’m a les fosques** continua sent el repte d’orientació sense pistes. El joc és una reconstrucció artística. Les galeries interpretades, els desnivells i les noves sales són espais del joc. No serveixen per navegar per les catacumbes reals.
+Aquesta entrega integra la 0.7, la 0.8 i la 0.9. Obre **Punt de partida → Explorar les galeries** per jugar tranquil·lament o **La presència** per activar el terror lliure. **Perdre’m a les fosques** continua sent el repte d’orientació sense pistes. El joc és una reconstrucció artística. Les galeries interpretades, els desnivells i les noves sales són espais del joc. No serveixen per navegar per les catacumbes reals.
 
 ### 0.7 · Llum i ambientació
 
@@ -129,7 +122,7 @@ La visita d’1.500 m té reforços i volta de pedra, travesses i rails al talle
 
 ### 0.8 · Equip i moviment
 
-Prem **T** o toca la maleta mentre camines. En una pantalla tàctil, torna a prémer l’opció activa per recuperar la postura normal. Als passos baixos el personatge abaixa el cap automàticament. Hi ha cinc estrenyiments que exigeixen passar arran de terra. Per provar-ne un, tria **Triar punt de partida → El pas del picapedrer**.
+Prem **T** o toca la maleta mentre camines. En una pantalla tàctil, torna a prémer l’opció activa per recuperar la postura normal. Als passos baixos el personatge abaixa el cap automàticament. Hi ha cinc estrenyiments que exigeixen passar arran de terra. Per provar-ne un, tria **Punt de partida → El pas del picapedrer**.
 
 | Acció | Tecla | Com funciona |
 |---|---|---|
@@ -145,17 +138,17 @@ Prem **T** o toca la maleta mentre camines. En una pantalla tàctil, torna a pr�
 
 L’opció **Només el meu croquis** substitueix el mapa automàtic per un paper quadriculat quan prems M. **Sense ajudes** amaga també el quadern, els senyals personals i la brúixola. Permet obrir l’equip per canviar la postura o la llum. Pots recuperar l’orientació des de P → Controls i opcions. A cada partida hi caben 8 fotografies, 128 senyals i 128 traços al croquis. Tot queda al navegador, subjecte a l’espai disponible.
 
-Les deu sales noves ocupen cambres de la xarxa existent. Les pots descobrir tot caminant o des del final de **Triar punt de partida**. Amb R o Espai pots examinar cada lloc. Escollir un altre punt conserva el quadern i les fotos. Els altres modes es conserven.
+Les deu sales noves ocupen cambres de la xarxa existent. Les pots descobrir tot caminant o des del final de **Punt de partida**. Amb R o Espai pots examinar cada lloc. Escollir un altre punt conserva el quadern i les fotos. Els altres modes es conserven.
 
 ### 0.9 · La presència
 
 Aquest mode comença a l’ossari i et deixa explorar tota la xarxa per trobar una sortida. Pots ajustar la freqüència dels fenòmens a **P → Controls i opcions**. El ritme varia segons la foscor, els girs, les pauses i si passes una altra vegada pels mateixos llocs. No hi ha guiatge automàtic. Per evitar revelar la sorpresa, el detall dels set fenòmens queda a [les proves de la beta](test/BETA.md).
 
-La partida es desa a `elfilnegre-presencia`. Tornar al menú principal conserva el progrés. Tria una altra vegada **La presència** per continuar. **Reiniciar el terror** comença de zero només en aquest mode. **La segona ratlla** manté el seu enigma i desament propis. Les visites lliures i el repte a les fosques no inclouen fenòmens paranormals.
+La partida es desa a `elfilnegre-presencia`. Tornar al menú principal conserva el progrés. Tria una altra vegada **La presència** per continuar. **Reiniciar la presència** comença de zero només en aquest mode. Les visites lliures i el repte a les fosques no inclouen fenòmens paranormals.
 
 ## Edició 0.6 · Beta d’exploració
 
-Per començar amb el plànol en blanc, tria **Explorar les galeries**. En una partida ja iniciada, **Continuar** conserva els descobriments. **Tornar a començar** substitueix la partida principal quan ho confirmes. Les altres modalitats tenen cadascuna el seu propi desament. Si tanques el joc mentre jugues en una d’aquestes modalitats, torna a triar-la al menú per continuar.
+Per començar amb el plànol en blanc, tria **Punt de partida → Explorar les galeries**. En una partida ja iniciada, **Continuar** conserva els descobriments. **Tornar a començar** substitueix la partida principal quan ho confirmes. Les altres modalitats tenen cadascuna el seu propi desament. Si tanques el joc mentre jugues en una d’aquestes modalitats, torna a triar-la al menú per continuar.
 
 ### Orientació i descoberta · 0.4
 
@@ -164,10 +157,6 @@ Per començar amb el plànol en blanc, tria **Explorar les galeries**. En una pa
 - Amb **Marca aquí** deixes una banderola numerada al lloc on ets. Per treure-la, torna a menys de dos metres del punt, obre el plànol i prem **Treu la marca**. **J** o **Quadern** permet consultar les banderoles, les fites i les sortides que ja coneixes.
 - **Perdre’m a les fosques** comença en una galeria apartada, triada a l’atzar. Quan hi tornes, recuperes la mateixa partida sense pistes. Per canviar el punt de sortida del repte, tria **Un altre punt a l’atzar** a la pausa. En aquest mode no hi ha mapa, quadern, fil al sostre, guia, retícula, noms ni avisos. Fes servir **R o Espai** al peu d’una escala i avança per pujar. Al mòbil hi ha un botó **Acció** fix que no canvia en acostar-te a una sortida.
 - Pots desactivar o recuperar les ajudes a mitja partida des de **P → Controls i opcions → Orientació**. En tornar-les a activar, el plànol conserva els trams caminats a les fosques. Amb **C** ocultes els controls i els indicadors. Al mòbil toca la icona del marc i després toca la imatge per tornar.
-
-### La segona ratlla · 0.5
-
-Un relat de ficció opcional a l’ossari. Camina des de la llinda fins a la font, examina les inscripcions amb **R o Espai** i para atenció al sostre quan facis la tornada. El quadern recull les marques que has llegit. En cada partida es tria una de sis combinacions. Les pistes visuals permeten jugar sense so. El relat s’ha de recórrer a peu i té un final propi.
 
 ### Desaments i rendiment · 0.6
 
@@ -179,7 +168,6 @@ El navegador desa la partida cada cinc segons, durant les pauses i quan abandone
 | Visita de l’ossari | `elfilnegre-ossari` |
 | Perdre’m a les fosques | `elfilnegre-lost` |
 | La presència | `elfilnegre-presencia` |
-| La segona ratlla | `elfilnegre-misteri` |
 
 Per reprendre una partida, utilitza el mateix navegador, perfil i adreça del joc. El fitxer independent i la PWA poden tenir desaments diferents. Les modalitats amb un final propi conserven les seves regles. El quadern de la partida lliure i el de la visita curta es mantenen en sortir a la superfície.
 
@@ -192,7 +180,7 @@ La resolució de la vista 3D s’ajusta quan baixa la fluïdesa de forma sosting
 - Prem **G** o toca **Seguir el fil** per caminar a 1,32 m/s. El ritme baixa en acostar-te a cada fita. Una anada sense aturades dura aproximadament 2 min i 10 s. En arribar al final, prem de nou **G** o toca **Fer la tornada**. Mou-te per abandonar el guiatge. Pots mirar al voltant lliurement i el guiatge espera uns segons abans de reorientar la vista.
 - Amb **C** ocultes els indicadors. Amb **R o Espai** llegeixes la fitxa de la fita propera.
 - **Controls i opcions** permet regular el ressò independentment de les passes. Tres respostes acústiques estèreo generades pel joc es barregen segons la posició. L’aigua del pou té un degoteig direccional. Són aproximacions, sense mesures acústiques reals.
-- La visita curta es desa localment a `elfilnegre-ossari`, en una ranura diferent de la partida principal `elfilnegre-v1`. Des del menú de pausa de la visita, pots reiniciar només el tram o tornar al menú principal. Tornar a entrar a la visita curta recupera la seva posició desada. Si tries una fita des de **Triar punt de partida**, la partida principal continua en aquell punt.
+- La visita curta es desa localment a `elfilnegre-ossari`, en una ranura diferent de la partida principal `elfilnegre-v1`. Des del menú de pausa de la visita, pots reiniciar només el tram o tornar al menú principal. Tornar a entrar a la visita curta recupera la seva posició desada. Si tries una fita des de **Punt de partida**, la partida principal continua en aquell punt.
 
 ### Referències del pilot
 
@@ -213,13 +201,13 @@ A **Controls i opcions**, el **Volum de les passes** es pot abaixar fins a zero 
 
 ## Edició 0.2 · Llum i materials
 
-Entra a **Triar punt de partida**. Al final de la llista, a **Espais per observar**, pots anar directament a **L’alcova de la creu**, **La galeria inundada** o **La galeria baixa**. Són punts de partida dins la mateixa xarxa transitable. El canvi de lloc conserva les descobertes. Prem **C** per treure els indicadors sense perdre el feix de llum. Prem **F** per comparar l’escena amb la il·luminació fixa del recinte.
+Entra a **Punt de partida**. Al final de la llista, a **Espais per observar**, pots anar directament a **L’alcova de la creu**, **La galeria inundada** o **La galeria baixa**. Són punts de partida dins la mateixa xarxa transitable. El canvi de lloc conserva les descobertes. Prem **C** per treure els indicadors sense perdre el feix de llum. Prem **F** per comparar l’escena amb la il·luminació fixa del recinte.
 
 La disposició del mur de cranis, la creu de pedra, el Tonneau, el portal de l’ossari i els petits focus arran de terra s’inspiren en les [fotografies de les Catacumbes renovades de 2026](https://www.catacombes.paris.fr/sites/default/files/2026-04/Visuels%20Catacombes%20r%C3%A9nov%C3%A9es.pdf#page=2). El [recorregut filmat](https://www.youtube.com/watch?v=BZUPpXqRgUU) ha servit de referència per a l’aspecte dels camins, el contrast de llum, les conduccions i les inscripcions. Les imatges del museu i del vídeo s’han utilitzat per estudiar els espais. El joc reconstrueix els volums, les textures i la llum en temps real. La ubicació de la creu, l’estat d’inundació i les proporcions dels espais s’han interpretat a partir de les referències disponibles.
 
 ## Per entrar-hi
 
-L’edició independent **El-fil-negre.html** s’obre directament amb un navegador d’escriptori amb WebGL 2. Conté el joc, els materials, el so ambiental, les passes i els tipus de lletra. La primera vegada tria **Explorar les galeries** per començar al peu de l’escala. Per fer el descens complet, ves a **Triar punt de partida → Baixar des de la superfície**. Des d’aquest menú també pots saltar directament a una fita o començar en un dels vuit accessos.
+L’edició independent **El-fil-negre.html** s’obre directament amb un navegador d’escriptori amb WebGL 2. Conté el joc, els materials, el so ambiental, les passes i els tipus de lletra. La primera vegada tria **Punt de partida → Explorar les galeries** per començar al peu de l’escala. Per fer el descens complet, ves a **Punt de partida → Baixar des de la superfície**. Des d’aquest menú també pots saltar directament a una fita o començar en un dels vuit accessos.
 
 **Perdre’m a les fosques** et deixa en un tram aleatori de les pedreres del joc sense mapa ni indicador de situació. La ratlla del sostre també desapareix. L’orientació es pot recuperar des de la pausa.
 

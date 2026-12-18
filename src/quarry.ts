@@ -3,7 +3,6 @@ import {type Batch} from './world.ts'
 import {bottom,grid,cells,code,neighbours,unit,heading,gates,museum,relics} from './depth.ts'
 import {ground,type P} from './level.ts'
 import {random} from './materials.ts'
-import {caches} from './expedition.ts'
 
 type Tools={batch:()=>Batch,slabs:T.Material,old:T.Material,rubble:T.Material,rock:T.Material,floor:T.Material,iron:T.Material,plain:T.Material,lamps:T.Material}
 export function quarry(t:Tools){
@@ -122,32 +121,26 @@ export function monuments(t:Tools){
  return b.finish()
 }
 export function items(t:Tools){
- return [...caches,...relics.map(({p})=>({p,below:false}))].map(({p,below},i)=>{
-  const b=t.batch(),a='angle' in p?Number(p.angle):heading,g=below?bottom:ground(p.x,p.z)
+ return relics.map(({p},i)=>{
+  const b=t.batch(),a='angle' in p?Number(p.angle):heading,g=ground(p.x,p.z)
   const box=(m:T.Material,x:number,y:number,z:number,w:number,h:number,d:number,col:number)=>{
    const q=offset(p,a,x,z);b.box(m,q.x,y+g,q.z,w,h,d,a,col)
   }
-  const x=i===3?.18:-.62
-  const y=i===3?.73:i>=4?.9:.36
-  box(i<3?t.iron:t.old,x,y*.5,0,.478,y,.377,i<3?0x61715c:0x948677)
+  const x=-.62,y=.9
+  box(t.old,x,y*.5,0,.478,y,.377,0x948677)
   box(t.iron,x,y,0,.5,.054,.394,0x866033)
-  if(i===3){
-   box(t.plain,x,y+.07,0,.235,.062,.293,0xecd7ab)
-   for(const j of [.034,.109])box(t.plain,x,y+j,0,.254,.02,.303,0xb7301a)
-   box(t.plain,x-.119,y+.071,0,.024,.085,.298,0x8f190f)
-   box(t.plain,x,y+.123,0,.136,.007,.065,0xe8c98e)
-  }else if(i===4){
+  if(i===0){
    box(t.iron,x,y+.044,0,.227,.021,.027,0xffcb76)
    for(const k of [0,1])box(t.iron,x-.1+k*.035,y+.045,-.022,.02,.023,.047,0xffcf85)
    b.cyl(t.iron,offset(p,a,x+.12),g+y+.045,.055,.024,0xefbf69)
-  }else if(i>=5){
-   if(i===6)box(t.plain,x,y+.068,0,.349,.089,.29,0x393631)
-   for(const k of i===5?[0]:[-.083,.083]){
+  }else{
+   if(i===2)box(t.plain,x,y+.068,0,.349,.089,.29,0x393631)
+   for(const k of i===1?[0]:[-.083,.083]){
     const q=offset(p,a,x+k)
     b.cyl(t.iron,q,g+y+.146,.079,.049,0xb4aa96)
     b.cyl(t.plain,q,g+y+.173,.026,.008,0x20201f)
    }
-  }else for(const side of [-1,1])box(t.iron,x+.17*side,y*.54,0,.036,y+.055,.402,0xb98d47)
+  }
   box(t.lamps,x,y-.086,-.197,.077,.022,.021,0xffffff)
   return b.finish()
  })

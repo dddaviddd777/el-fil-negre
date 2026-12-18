@@ -63,13 +63,14 @@ const server=http.createServer(async(req,res)=>{
    })
   }
   await load()
+  if(await p.locator('#start').isHidden())await tap('choose')
   await tap('start');await p.keyboard.press('j');await p.locator('#book button').first().tap()
   await p.fill('#notes','Prova antiga · 1786');await tap('keepNotes')
   await p.keyboard.press('k');await tap('map');await tap('pin');await tap('back');await tap('menu')
   const record=await saved()
   assert.equal(record.survey.pins.length,1);assert.equal(record.field.photos.length,1)
   if(old){
-   await check(/0\.(?:13\.1|16\.[01]|17\.0)/)
+   await check(/0\.(?:13\.1|16\.[01]|17\.[01])/)
    const replacement=c.waitForEvent('serviceworker')
    dir=current;await update()
    const worker=await replacement

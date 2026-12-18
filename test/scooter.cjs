@@ -31,7 +31,7 @@ const {pathToFileURL}=require('url')
   await send('touchStart',a,b);await send('touchMove',a+50*x,b-50*y)
  }
  const release=()=>send('touchEnd',0,0)
- await hit('start');await visible('walk')
+ await hit('choose');await hit('start');await visible('walk')
  await shot('walk')
  await visible('road')
  assert.equal(await p.textContent('#roadName'),'Place Denfert-Rochereau')
