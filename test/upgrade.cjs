@@ -70,7 +70,7 @@ const server=http.createServer(async(req,res)=>{
   const record=await saved()
   assert.equal(record.survey.pins.length,1);assert.equal(record.field.photos.length,1)
   if(old){
-   await check(/0\.(?:13\.1|16\.[01]|17\.[01])/)
+   await check(/0\.(?:13\.1|16\.[01]|17\.[01]|18\.0|21\.0)/)
    const replacement=c.waitForEvent('serviceworker')
    dir=current;await update()
    const worker=await replacement

@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {rooms,throats,roomAt,crawlDistance,forcedPosture,Body,walk} from '../src/explore.ts'
 import {wall,locate,on,at,tour,dist,doors,closeBy,sections} from '../src/level.ts'
-import {Presence,apparition,familiar,phenomena} from '../src/presence.ts'
+import {Presence,phenomena} from '../src/presence.ts'
 
 test('Les deu sales tenen miradors accessibles i tots els seus accessos continuen oberts',()=>{
  assert.equal(rooms.length,10)
@@ -59,7 +59,7 @@ test('El terror reacciona a la foscor, els girs i les aturades i es pot desar',(
  const c=new Presence(JSON.parse(JSON.stringify(b.data)))
  assert.deepEqual(c.data,b.data)
 })
-test('Els set fenòmens poden sorgir i respecten la proximitat de les sortides',()=>{
+test('Els fenòmens respecten les sortides i les partides antigues descarten efectes retirats',()=>{
  const c=new Presence(),history=Array.from({length:76},(_,i)=>at(645+i))
  const observed=new Set()
  for(let i=0;i<8;i++){
@@ -68,11 +68,9 @@ test('Els set fenòmens poden sorgir i respecten la proximitat de les sortides',
   observed.add(c.update(.1,6,0,true,history,at(721),1,()=>.35))
  }
  assert.deepEqual(observed,new Set(phenomena))
- assert.ok(familiar(at(721),history));assert.equal(familiar(at(721),[]),undefined)
-})
-test('L’aparició queda dins de la galeria i separada del jugador',()=>{
- const p=at(662),q=apparition(p,p.angle)
- assert.ok(q&&dist(p,q)>3&&wall(q).d>=.27)
+ const old=new Presence({...c.data,order:['murmur','return','shadow','silence','steps']})
+ assert.deepEqual(old.data.order,['silence'])
+ assert.equal(old.data.count,c.data.count)
 })
 
 test('Les rampes canvien de cota sense esglaons ni trencaments al camí del museu',async()=>{

@@ -1,6 +1,7 @@
 import {Depth,gates,heading,cells,tile,moveBelow,museum,exhibitView,relics,endings,damp} from './depth.ts'
-import {Pursuit} from './pursuit.ts'
-import {Presence,familiar,apparition} from './presence.ts'
+import {Pursuit,acousticPath} from './pursuit.ts'
+import {Presence,Mimic} from './presence.ts'
+import {ahead,refuge,route,soundPath} from './stalking.ts'
 import {Shadow} from './shadow.ts'
 import {equipment,Signs,sketch,photograph} from './field.ts'
 import {Body,forcedPosture,walk,roomAt,rooms,throats,waterDepth} from './explore.ts'
@@ -40,7 +41,8 @@ let p:P=at(10.96),angle=at(12).angle,pitch=-.04,light=true,step=0,passed=0,elaps
 let stairs:{n:number,t:number,down:boolean,look:number}|null=null
 let along=0,auto=false,mode=3,seen=new Set<number>(),track:P[]=[],lastNote=-1
 const pursuit=new Pursuit()
-let pursuer:Shadow
+const mimic=new Mimic()
+let echoing=false,nextBreath=0,echoOrigin:P|undefined,originUntil=0,originPath:P[]=[],nextPath=0
 let fear:Presence|null=null,figure:Shadow,silentUntil=0,reverseUntil=0
 let survey=new Discovery(),atlasParent='home'
 function crosscut(){return store===normalKey||store===lostKey}
@@ -91,6 +93,8 @@ function restore(){
   fleet=Scooters.load(s.scooters)
   if(!available()||surfaced)fleet.active=-1
   fear=store===fearKey?new Presence(s.fear):null
+  // Start each return to the catacombs without guidance, including old saves.
+  if(fear)mode=2
   input('fear').value=s.frequency??'1'
   field={...equipment(),...s.field}
   lampModel=clamp(s.lampModel??0,0,2);body.reset(p,s.stance??0)
@@ -152,7 +156,7 @@ function show(next:string){
   locked=false
   if(document.pointerLockElement===view)document.exitPointerLock()
   fleet.stop();audio.ride(0)
-  audio.volume(0);audio.stopPresence();save()
+  audio.volume(0);audio.stopPresence();mimic.clear();save()
  }
  if(state==='home'){
   const sub=store!==normalKey,cover=frontPage&&!sub
@@ -200,7 +204,7 @@ function play(){
  show('walk')
  captureMouse()
  lightButton()
- audio.init();audio.volume(fear&&elapsed<silentUntil?0:Number(input('vol').value)/100)
+ audio.init();audio.volume(Number(input('vol').value)/100)
  lastSave=elapsed-4;lastStep=passed
 }
 function start(v:{x:number,z:number,angle:number},orient=mode,stair=false,keep=store===normalKey&&exists){
@@ -334,7 +338,7 @@ button('watch',()=>use(()=>watch=!watch))
 function decide(i:number){
  ending=i;found=3
  resetPresence()
- if(i===1)fear!.data.wait=1.5
+ if(i===1){fear!.data.wait=4;pursuit.reset(3,false)}
  syncOrientation()
  popup('Fi del relat  /  Torn 17',endings[i].title,'description',endings[i].text+'\n\nPots continuar fins a la sortida. El desenllaç queda anotat al quadern.','Continuar')
  returnTo='walk'
@@ -417,6 +421,7 @@ function interact(){
  }
  if(d.d<2.1){
   survey.exits.add(d.index)
+  if(fear)resetPresence()
   auto=false;stairs={n:d.index,t:1,down:false,look:0};pitch=-.04
   p={...doors[d.index]};syncRide();note('Avança per pujar a la superfície.',3)
  }else if(mode!==2&&s.d<3.6){
@@ -434,43 +439,62 @@ function leaveSlot(){
 }
 button('leave',leaveSlot)
 function resetPresence(){
- pursuer.clear();pursuit.reset();silentUntil=reverseUntil=0;figure.clear();audio.stopPresence()
+ pursuit.reset();mimic.clear();echoing=false;echoOrigin=undefined
+ nextBreath=silentUntil=reverseUntil=originUntil=nextPath=0;originPath=[]
+ figure.clear();world.torch.shadow.needsUpdate=true;audio.stopPresence()
 }
 restartable('dread',fearKey,()=>{
  const resume=store!==fearKey
- store=fearKey;resetPresence()
- if(resume&&restore()){play();return}
+ store=fearKey;resetPresence();figure.prepare()
+ if(resume&&restore()){if(ending===1)pursuit.reset(3,false);play();return}
  fear=new Presence()
- start(at(662),3)
+ start(at(662),2)
+ const examine=touch?'Acosta’t als objectes i toca «Acció» per examinar-los.':'Acosta’t als objectes i prem R o Espai per examinar-los.'
  popup('Terror  /  Ficció','La presència','description',
-  'Et van dir que entraries sol. Fa estona que sents passos darrere teu.\n\nBusca una clau, un rodet i una gravadora entre l’entrada de l’ossari i la font. Després, troba una sortida.','Baixar a les fosques')
+  'Torn de nit, número 17.\nAl registre d’entrada només hi ha la teva signatura.\n\nBusca una clau, un rodet i una gravadora entre l’entrada de l’ossari i la font. Després, troba una sortida.\n\n'+examine+' Si pots, posa’t auriculars.','Baixar a les fosques')
 })
 function presence(game:Presence,dt:number,ds:number){
- const volume=+input('vol').value/100
- if(silentUntil&&elapsed>=silentUntil){audio.volume(volume);silentUntil=0}
+ const rate=+input('fear').value*(ending===1?1.5:1)
+ const steps=+input('steps').value/100
  if(reverseUntil&&elapsed>=reverseUntil){reverseUntil=0;signs.show(field,mode===2)}
- figure.tick(dt,p,angle,pitch,light)
- const echo=pursuit.update(dt,ds,p,track,angle,pitch,light,+input('fear').value*(ending===1?1.5:1))
- if(echo)pursuer.follow(echo.point,p,echo.opacity,echo.phase);else pursuer.clear()
- audio.trail(echo,angle,+input('steps').value/100)
- const ev=game.update(dt,ds,angle,light,track,p,+input('fear').value)
- if(!ev)return
- if(ev==='silence'){
-  silentUntil=elapsed+4.4;audio.volume(0)
- }else if(ev==='turn'&&mode!==2&&field.marks.some(m=>m.kind<2)){
+ const echo=pursuit.update(dt,{p,angle,pitch,lit:light,ds,rate,found,history:track,eye:body.height})
+ if(figure.pose(echo,dt,p))world.torch.shadow.needsUpdate=true
+ const safe=refuge(p)
+ const ev=game.update(dt,ds,angle,light,track,p,rate)
+ if(ev==='turn'&&mode!==2&&field.marks.some(m=>m.kind<2)){
   reverseUntil=elapsed+34;signs.show(field,false,true)
- }else if(ev==='shadow'||ev==='turn'){
-  const q=apparition(p,angle)
-  if(q)figure.show(q)
-  else audio.presence('murmur',1)
- }else if(ev==='return'){
-  const q=familiar(p,track)
-  if(q){
-   p=q;step=0;body.reset(p);silentUntil=elapsed+1.6;audio.volume(0)
-   // Use a real previously visited position. The jump reveals no new corridor.
-   track.push({...p});figure.clear();pursuit.reset();pursuer.clear();audio.stopTrail()
-  }else audio.presence('breath',1)
- }else audio.presence(ev,+input('steps').value/100)
+ }
+ if(ev==='silence'&&echo?.mode!=='chase')silentUntil=elapsed+3.1+Math.random()*1.7
+ if(safe||echo?.mode==='chase'||echo?.close)silentUntil=0
+ const quiet=elapsed<silentUntil
+ audio.hush(quiet)
+ if(quiet&&silentUntil-elapsed<2&&nextBreath<elapsed){audio.exhale(.63);nextBreath=elapsed+4}
+ const opening=!echo&&elapsed*rate>5.5&&elapsed*rate<20&&passed>5
+ echoing=!quiet&&!safe&&(opening||echo?.mode==='imitate')
+ if(!echoing)mimic.clear()
+ if(safe||quiet){audio.stopTrail();echoOrigin=undefined;return}
+ // The opening echo retraces the walk before the first physical sighting.
+ // Never mix a second position with a visible body.
+ const trail=opening?acousticPath(p,track,Math.min(passed-.4,5.6)):undefined
+ if(echo||trail)echoOrigin=undefined
+ else if(ev){
+  echoOrigin=ahead(p,angle+Math.PI,4)
+  originUntil=elapsed+3;nextPath=0
+ }
+ let origin=echo??trail
+ if(!origin&&echoOrigin&&elapsed<originUntil&&dist(p,echoOrigin)<10){
+  if(elapsed>=nextPath){originPath=route(p,echoOrigin);nextPath=elapsed+.22}
+  if(originPath.length)origin={point:echoOrigin,...soundPath(p,originPath)}
+ }
+ audio.trail(origin,angle)
+ const copy=echoing?mimic.sample(elapsed):undefined
+ if(copy==='click')audio.presence('click',.65)
+ if(copy==='step'||echo?.step&&!echoing)audio.presence(echo?.wet||trail&&waterDepth(trail.point)>0?'splash':'step',steps*(echo?.mode==='chase'?1.26:1))
+ if(echo?.step&&echo.wet)world.splash(echo.point)
+ if(echo?.close||echo&&echo.mode==='chase'&&nextBreath<=elapsed){
+  audio.presence('breath',echo.close?1.36:.77);nextBreath=elapsed+3.2
+ }else if(ev==='grit'||ev==='scrape'||ev==='breath')audio.presence(ev)
+ else if(ev==='turn'&&!reverseUntil)audio.presence('scrape')
 }
 restartable('pilot',pilotKey,()=>{
  const resume=!pilot
@@ -571,6 +595,7 @@ function lightButton(){
  $('torchLabel').textContent=light?'Apagar la llum':'Encendre la llum'
 }
 function torch(){
+ if(echoing)mimic.remember(elapsed,'click')
  light=!light
  lightButton()
  audio.click()
@@ -864,6 +889,7 @@ function update(dt:number){
     note(touch?'Equip · Arrossega’t per passar':'Prem X per arrossegar-te',1.8)
    }
   }
+  if(fear&&ending!==0)pursuit.separate(p,prev,body.stance)
   ds=dist(prev,p)
   if(fear&&ending!==0)presence(fear,dt,ds)
   if(depth.below)depth.visit(p)
@@ -898,6 +924,7 @@ function update(dt:number){
   const wet=depthMetres>0
   if(!stairs&&!wet&&(depth.below?damp(p)>.3:s.s.k===2||s.s.k===0))world.moisture.print(p,angle,depth.below)
   if(wet&&!stairs)world.splash(p)
+  if(echoing&&!stairs)mimic.remember(elapsed,'step')
   audio.step(stairs?'stone':wet?'water':'dirt',+input('steps').value/100,speed)
  }
  const d=closeBy(p,doors),site=closeBy(p,sites)
@@ -977,7 +1004,7 @@ async function boot(){
  try{
   $('home').inert=true
   onTextureProgress((count,total)=>{$('loadStatus').textContent='Preparant les galeries… '+count+' / '+total})
-  world=new World(view);pursuer=new Shadow(world.scene);figure=new Shadow(world.scene);signs=new Signs(world.scene);syncOrientation();show('home')
+  world=new World(view);figure=new Shadow(world.scene);signs=new Signs(world.scene);syncOrientation();show('home')
   preview()
   const [complete]=await Promise.all([texturesReady,document.fonts.ready])
   if(!complete){

@@ -17,8 +17,21 @@ Per a la prova opcional del navegador cal tenir Google Chrome i Playwright dispo
 
 1. Tria **L’ull de pedra**. Consulta la sala, canvia de postura, prova les tres llums i activa la brúixola. Deixa pedres, fes una foto i dibuixa un croquis. Tanca i recupera la partida. Verifica la foto, el text, el dibuix i els senyals.
 2. Tria **El pas del picapedrer**. Comprova que avancis fins al bloc, que X et permeti passar-hi per sota i que puguis tornar. Repeteix amb la maleta al mòbil.
-3. Dins de **La presència**, canvia la freqüència dels fenòmens. Hi ha passes a distància, respiracions, murmuris sintetitzats, silencis, siluetes que s’esvaeixen amb la llum, fletxes que canvien temporalment de sentit i retorns a punts que ja has trepitjat. Prova’ls caminant, amb una fletxa al mur i un tram recorregut d’almenys 17 m. Un retorn no ha de dibuixar un tram inexistent sobre el mapa.
+3. Dins de **La presència**, canvia la freqüència dels fenòmens. Camina a ritme desigual, atura’t després de la clau i prova F. Comprova amb auriculars si pots situar les passes, el fregament de la roba i el soroll de pedres. Prova també els altaveus del mòbil. Durant un silenci s’ha de sentir la respiració. Les fletxes poden canviar temporalment de sentit.
 4. Torna al menú principal i entra a l’exploració normal. Comprova que no hi ha efectes, que les marques conserven el sentit i que cada modalitat té el seu quadern. Fes la mateixa prova sense connexió.
+
+## La presència · 0.19 a 0.21
+
+1. A la primera partida, arriba al rodet i segueix fins a la gravadora. Descriu en quin moment has decidit mirar enrere i què t’ha fet dubtar. Anota si alguna postura, so o animació et fa gràcia o trenca la immersió.
+2. A la segona, mantén la llum damunt la figura. Comprova que tingui ombra i que reculi sense tornar-se transparent. Gira’t, allunya’t i pren un revolt. Comprova si pots perdre-la. Els passos baixos i les sortides són refugis.
+3. Prova els dos desenllaços en partides separades. Trencar la cinta atura els fenòmens. Gravar la veu intensifica el seguiment. En cap cas s’ha de canviar la posició del jugador.
+
+Després de compilar el joc i generar l’HTML autònom, executa les proves següents amb Chrome i Playwright disponibles per a Node.
+
+- `node test/echo.cjs` renderitza el so en memòria i comprova l’estèreo, la distància, els revolts i el silenci.
+- `node test/presence.cjs` i `node test/presence.cjs touch` comproven la malla, les ombres, la trobada al revolt i la neteja del so en canviar de partida. Les eines de simulació s’afegeixen només en memòria durant la prova.
+- `node --experimental-strip-types test/release.cjs` i la mateixa ordre amb `touch` comproven les interaccions i els dos finals a l’HTML autònom.
+- `node test/browser.cjs` comprova la PWA sense connexió. `node test/upgrade.cjs` admet la carpeta de la versió anterior a `OLD_DIST`.
 
 ## Validació pendent amb persones i dispositius físics
 

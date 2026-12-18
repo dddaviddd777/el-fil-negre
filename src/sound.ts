@@ -1,4 +1,4 @@
-import {type Echo} from './pursuit.ts'
+import {type Bearing} from './pursuit.ts'
 import {length,pcm,rate} from './footfalls.ts'
 type Surface='dirt'|'water'|'stone'
 
@@ -10,7 +10,8 @@ export class Sound {
   master?:GainNode
   noise?:AudioBuffer
   private tails:GainNode[]=[]
-  private ghostBus?:GainNode
+  private ambience?:GainNode
+  private hushed=false
   private drone?:GainNode
   private drive?:ReturnType<Sound['hubMotor']>
   private rolling=false
@@ -41,7 +42,8 @@ export class Sound {
       for(let i=0;i<raw.length;i++)raw[i]=Math.random()*2-1
       // Stereo responses: close limestone quarry, packed bone gallery and the circular chamber.
       // Keep dry footsteps quiet. Only the small reflected component changes with position.
-      const hum=this.drone=ctx.createGain();hum.connect(node)
+      const room=this.ambience=ctx.createGain();room.connect(node)
+      const hum=this.drone=ctx.createGain();hum.connect(room)
       for(const [duration,delay,damping] of [[.62,.014,2950],[.34,.009,1760],[1.37,.028,3950]]){
         const mix=ctx.createGain(),ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*duration),ctx.sampleRate)
         mix.gain.value=0
@@ -65,7 +67,7 @@ export class Sound {
         const filter=ctx.createBiquadFilter(),room=ctx.createConvolver()
         filter.type='lowpass';filter.frequency.value=damping
         room.normalize=false;room.buffer=ir
-        mix.connect(filter);filter.connect(room);room.connect(node)
+        mix.connect(filter);filter.connect(room);room.connect(this.ambience)
         this.tails.push(mix)
       }
       for(const frequency of [43,64.7,65.2,86.2]){
@@ -106,7 +108,7 @@ export class Sound {
     }
   }
   private emit(p:StereoPannerNode){
-    p.connect(this.master!)
+    p.connect(this.ambience!)
     for(const node of this.tails)p.connect(node)
   }
   exhale(fatigue:number){
@@ -119,79 +121,84 @@ export class Sound {
    s.connect(bp);bp.connect(amp);amp.connect(this.master)
    s.start(t,Math.random());s.stop(t+.86)
   }
+  // Suppress the gallery independently. The player's breath stays on the
+  // master bus, at the volume the player actually selected.
+  hush(on:boolean){
+    if(!this.ctx||!this.ambience||this.hushed===on)return
+    this.hushed=on
+    this.ambience.gain.setTargetAtTime(on?.001:1,this.ctx.currentTime,on?.065:.41)
+    if(on){this.stopTrail();this.exhale(.84)}
+  }
   private channel?:{out:GainNode,filter:BiquadFilterNode,pan:PannerNode,delay:DelayNode}
   stopTrail(){
-   this.channel?.out.disconnect()
-   this.channel=undefined
+    this.channel?.out.disconnect()
+    this.channel=undefined
   }
-  trail(e:Echo|undefined,angle:number,level:number){
-   const c=this.ctx
-   if(!e){this.stopTrail();return}
-   if(!c||!this.master)return
-   if(!this.channel){
-    const out=c.createGain(),pan=c.createPanner(),filter=c.createBiquadFilter(),delay=c.createDelay(.2)
-    pan.panningModel='HRTF';pan.rolloffFactor=0
-    filter.type='lowpass';filter.Q.value=.28
-    filter.connect(delay);delay.connect(pan);pan.connect(out);out.connect(this.master)
-    this.channel={out,pan,filter,delay}
-   }
-   const {out,pan,filter,delay}=this.channel,t=c.currentTime,a=e.bearing-angle
-   pan.positionX.setTargetAtTime(e.range*Math.sin(a),t,.038)
-   pan.positionY.setTargetAtTime(-1.28,t,.038)
-   pan.positionZ.setTargetAtTime(-e.range*Math.cos(a),t,.038)
-   filter.frequency.setTargetAtTime(2400/(1+1.66*e.bends),t,.056)
-   delay.delayTime.setTargetAtTime(e.range/343,t,.041)
-   out.gain.setTargetAtTime(.42*level*e.opacity/((1+e.bends*.4)*(1+e.range*.19)),t,.048)
-   if(e.step){
-    const s=c.createBufferSource()
-    s.buffer=this.footfalls[Math.floor(Math.random()*this.footfalls.length)]
-    s.playbackRate.value=.63+Math.random()*.16;s.connect(filter);s.start()
-   }
-  }
-  stopPresence(){
-   this.stopTrail()
-   this.ghostBus?.disconnect();this.ghostBus=undefined
-  }
-  // All unearthly sounds share a disconnectable bus. Scheduled syllables
-  // cannot spill over into an ordinary expedition when switching slots.
-  presence(kind:string,level:number){
-   const c=this.ctx
-   if(!c||!this.master||!this.noise)return
-   this.stopPresence()
-   const bus=this.ghostBus=c.createGain();bus.connect(this.master)
-   const side=Math.random()<.5?1:-1,start=c.currentTime
-   function pan(x:number){
-    const p=c!.createStereoPanner()
-    p.pan.value=x;p.connect(bus);return p
-   }
-   if(kind==='steps'){
-    for(let i=0;i<5;i++){
-     const source=c.createBufferSource(),amp=c.createGain(),low=c.createBiquadFilter()
-     source.buffer=this.footfalls[(i*3+2)%this.footfalls.length];source.playbackRate.value=.69+.04*(i%2)
-     low.frequency.value=640+49*i;amp.gain.value=(.033+.012*i)*level
-     source.connect(low);low.connect(amp);amp.connect(pan(side*(.89-.19*i)))
-     source.start(start+.572*i+(i%2)*.057)
+  stopPresence(){this.stopTrail();this.hush(false)}
+  trail(e:Bearing|undefined,angle:number){
+    const c=this.ctx
+    if(!e||this.hushed){this.stopTrail();return}
+    if(!c||!this.ambience)return
+    if(!this.channel){
+      const out=c.createGain(),pan=c.createPanner(),filter=c.createBiquadFilter(),delay=c.createDelay(.2)
+      pan.panningModel='HRTF';pan.rolloffFactor=0
+      filter.type='lowpass';filter.Q.value=.28
+      filter.connect(delay);delay.connect(pan);pan.connect(out);out.connect(this.ambience)
+      for(const tail of this.tails)out.connect(tail)
+      this.channel={out,pan,filter,delay}
     }
-    return
-   }
-   const breath=kind==='breath'
-   for(let i=0;i<(breath?3:12);i++){
-    const t=start+(breath?i*1.49:i*.29+(i>5?.62:0)),len=breath?1.138:.144+Math.random()*.244
-    const voice=pan(side*(breath?.26-.15*i:i<6?.77:-.55))
-    const noise=c.createBufferSource();noise.buffer=this.noise
-    const vowel=[[340,944,2210],[557,1138,2516],[410,1820,2380],[689,1430,2076]][Math.floor(Math.random()*4)]
-    for(const [k,hz] of (breath?[590+i*71,1360,2790]:vowel).entries()){
-     const amp=c.createGain(),band=c.createBiquadFilter()
-     const peak=(breath?.036:.041)*(1-k*.235)
-     amp.gain.setValueAtTime(.00001,t)
-     amp.gain.linearRampToValueAtTime(peak,t+len*(breath?.39:.18))
-     amp.gain.exponentialRampToValueAtTime(.0001,t+len)
-     band.type='bandpass';band.Q.value=breath?1.6:8
-     band.frequency.setValueAtTime(hz,t);band.frequency.linearRampToValueAtTime(hz*(i%2?.78:1.13),t+len)
-     noise.connect(band);band.connect(amp);amp.connect(voice)
+    const {out,pan,filter,delay}=this.channel,t=c.currentTime,a=e.bearing-angle
+    pan.positionX.setTargetAtTime(e.range*Math.sin(a),t,.035)
+    pan.positionY.setTargetAtTime(-.55,t,.035)
+    pan.positionZ.setTargetAtTime(-e.range*Math.cos(a),t,.035)
+    filter.frequency.setTargetAtTime(4200/(1+1.85*e.bends+.058*e.range),t,.05)
+    delay.delayTime.setTargetAtTime(Math.min(.18,e.range/343),t,.05)
+    out.gain.setTargetAtTime(1.38/((1+e.bends*.52)*(1+e.range*.145)),t,.048)
+  }
+  presence(kind:'step'|'click'|'grit'|'scrape'|'breath'|'splash',level=1){
+    const c=this.ctx,noise=this.noise,ch=this.channel
+    if(!c||!noise||!ch||level<=0)return
+    const t=c.currentTime
+    const grain=(delay:number,len:number,attack:number,hz:number,end:number,amp:number,q=.78,stone=false)=>{
+      const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain(),a=t+delay
+      s.buffer=stone?this.footfalls[Math.floor(Math.random()*this.footfalls.length)]:noise
+      if(stone)s.playbackRate.value=.71+.13*Math.random()
+      bp.type='bandpass';bp.Q.value=q
+      bp.frequency.setValueAtTime(hz,a);bp.frequency.exponentialRampToValueAtTime(end,a+len)
+      g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(level*amp,a+attack)
+      g.gain.exponentialRampToValueAtTime(.00001,a+len)
+      s.connect(bp);bp.connect(g);g.connect(ch.filter)
+      s.start(a,stone?0:Math.random()*(2.95-len),len)
     }
-    noise.start(t,Math.random()*1.37,len)
-   }
+    if(kind==='step'||kind==='splash'){
+      grain(0,.44,.011,490,267,.32,.53,true)
+      grain(.036,.235,.026,1170,680,.15,.78,true)
+      if(kind==='splash'){
+        grain(.02,.48,.05,1590,350,.16)
+        grain(.23,.29,.03,680,2030,.047)
+      }
+    }else if(kind==='click'){
+      grain(0,.054,.003,2280,710,.24)
+      grain(.04,.081,.008,664,188,.17)
+    }else if(kind==='grit'){
+      let delay=0
+      for(let i=0;i<5;i++){
+        const f=1250+Math.random()*1800
+        grain(delay,.126,.004,f,f*.71,.43/(1+i*.7),2.1,true)
+        grain(delay,.075,.002,f*.47,613,.115/(1+i),3)
+        delay+=(.146+Math.random()*.086)*(.72**i)
+      }
+    }else if(kind==='scrape'){
+      for(let i=0;i<7;i++)grain(i*.097,.35,.049,490+i*114,420,.15*Math.sin(.28+i*.43),1.1,true)
+      grain(.17,.82,.22,1320,315,.024,1.3)
+    }else{
+      // Stagger the dry inhale, break and longer exhale. No voiced syllables.
+      const rise=.29+Math.random()*.21,pause=.71+Math.random()*.46
+      grain(0,rise+.32,rise,435,1180,.069,1.34)
+      grain(.14,rise,.18,930,1820,.028,1.65)
+      grain(pause,1.44,.19,637,246,.123,.87)
+      grain(pause+.09,1.08,.22,1320,535,.032,1.86)
+    }
   }
   private hubMotor(c:AudioContext,master:GainNode,noise:AudioBuffer){
     // Three phase-locked sine partials: hub hum, commutation and a light upper harmonic.

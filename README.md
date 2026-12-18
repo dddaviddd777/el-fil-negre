@@ -12,6 +12,24 @@ Escaneja el codi amb la càmera del mòbil o obre l’enllaç a l’ordinador. E
 
 Joc d’exploració en primera persona en català. La partida és local i no necessita cap compte. L’objectiu és sortir a la superfície. També pots caminar sense cap límit de temps i examinar les onze fites del quadern.
 
+## Edició 0.21.1 · La presència sense ajudes
+
+Quan entres a **La presència**, fins i tot si recuperes una partida anterior, jugues amb la mateixa pantalla que a **Perdre’m a les fosques**. No hi ha minimapa, noms de carrer, punt de mira, brúixola, fil al sostre ni avisos de proximitat. Acosta’t a un objecte i prem **R** o **Espai** per examinar-lo. Al mòbil, toca **Acció**. El botó amb el marc amaga els controls tàctils i un toc a la pantalla els recupera.
+
+Si necessites consultar el plànol o el quadern, pots tornar a activar l’orientació des de **Pausa → Controls i opcions** durant la partida.
+
+## Edició 0.21.0 · La presència
+
+Per fer una primera prova, tria **La presència** i continua des de la clau fins a la gravadora. Camina, atura’t i escolta abans de girar-te. Els auriculars ajuden a situar els sons. Amb **P → Controls i opcions** pots variar la freqüència dels fenòmens. Al mòbil obre la pausa amb el botó de menú.
+
+- **0.19**. Les passes i el clic de la llanterna poden tornar amb retard. La pedra, els revolts i l’aigua modifiquen el so. Durant alguns silencis només se sent respirar el personatge. El joc utilitza els esdeveniments de la partida i no accedeix al micròfon.
+- **0.20**. Una figura articulada amb roba esquinçada, dits, cabells, ombra i passes ajustades al pendent substitueix les siluetes translúcides.
+- **0.21**. Una sola criatura pot observar, seguir, imitar, apropar-se, esperar darrere un revolt, córrer, buscar l’última posició coneguda i retirar-se. Un feix sostingut li fa perdre terreny. Si t’atrapa, hi ha una trobada a tocar i es retira. La partida continua. Els dos desenllaços del Torn 17 es mantenen.
+
+La partida conserva la posició del jugador, les troballes i el progrés del relat. En carregar-la de nou, la criatura torna a buscar una entrada fora de la vista. A **Perdre’m a les fosques**, **Visita de l’ossari** i l’exploració lliure no hi ha perseguidor.
+
+Per provar la versió local, executa `npm run check`, `npm test`, `npm run build` i `node standalone.mjs`. Obre `El-fil-negre.html` o executa `npm start` per servir la PWA a l’ordinador. Les proves addicionals amb Playwright i Chrome es descriuen a [la guia de validació](test/BETA.md).
+
 ## Edició 0.18.0 · Tres maneres de baixar
 
 - **Perdre’m a les fosques** comença en una galeria aleatòria sense pistes d’orientació.
@@ -142,7 +160,7 @@ Les deu sales noves ocupen cambres de la xarxa existent. Les pots descobrir tot 
 
 ### 0.9 · La presència
 
-Aquest mode comença a l’ossari i et deixa explorar tota la xarxa per trobar una sortida. Pots ajustar la freqüència dels fenòmens a **P → Controls i opcions**. El ritme varia segons la foscor, els girs, les pauses i si passes una altra vegada pels mateixos llocs. No hi ha guiatge automàtic. Per evitar revelar la sorpresa, el detall dels set fenòmens queda a [les proves de la beta](test/BETA.md).
+Aquest mode comença a l’ossari i et deixa explorar la xarxa per trobar una sortida. Pots ajustar la freqüència dels fenòmens a **P → Controls i opcions**. El ritme varia segons la foscor, els girs, les pauses i si passes una altra vegada pels mateixos llocs. No hi ha guiatge automàtic. Trobaràs detalls a [les proves de la beta](test/BETA.md).
 
 La partida es desa a `elfilnegre-presencia`. Tornar al menú principal conserva el progrés. Tria una altra vegada **La presència** per continuar. **Reiniciar la presència** comença de zero només en aquest mode. Les visites lliures i el repte a les fosques no inclouen fenòmens paranormals.
 

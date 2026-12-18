@@ -41,15 +41,17 @@ test('Un gir desplaça la font a la cantonada i un salt de posició trenca la pr
  assert.equal(e.bearing,0);assert.ok(e.bends>1.3);assert.equal(e.range,6)
  assert.equal(acousticPath({x:9,z:9},path,6),undefined)
 })
-test('La figura s’acosta caminant i fuig quan l’enfoques',()=>{
+test('La figura s’acosta i recula físicament sota un feix sostingut',()=>{
  const path=Array.from({length:20},(_,i)=>at(662+i)),p=at(682),npc=new Pursuit()
  npc.reset(0)
- const move=(angle=p.angle,lit=false)=>npc.update(.05,0,p,path,angle,0,lit,1,()=>.5)
+ const move=(angle=p.angle,lit=false)=>npc.update(.05,{p,angle,lit,pitch:0,ds:0,history:path,rate:1,found:0},()=>.5)
  const first=move();assert.ok(first)
  for(let i=0;i<20;i++)move()
- const q=move();assert.ok(q.range<first.range-2)
- for(let i=0;i<36;i++)move(yaw(p,q.point),true)
- assert.ok(npc.wait>1&&npc.distance===0)
+ const q=move();assert.ok(q.range<first.range-1.6)
+ for(let i=0;i<28;i++)assert.equal(move(yaw(p,q.point),true).mode,'observe')
+ for(let i=0;i<48;i++)assert.ok(move(yaw(p,q.point),true))
+ assert.equal(npc.mode,'withdraw')
+ assert.ok(dist(p,npc.point)>q.range)
 })
 test('Auditoria de cada sector amb moviment, topònims, col·lisions i restauració del plànol',()=>{
  const now=performance.now(),chart=new Discovery(),zones=new Set()

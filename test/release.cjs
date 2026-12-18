@@ -31,21 +31,58 @@ const {pathToFileURL}=require('url')
   },{id,partial})
   await hit(button);await visible('walk');await p.waitForTimeout(430)
  }
- const action=async()=>{await visible('interact');console.log(await p.locator('#interact').textContent()); await (mobile?hit('interact'):key('r'))}
+ const noHUD=async()=>{
+  await visible('walk')
+  for(const id of ['meter','status','road','guide','hint','dot','mini','compass','map','tip'])await hidden(id)
+  if(mobile){
+   for(const id of ['interact','stick','menu','gear','torch'])await visible(id)
+   assert.equal(await p.textContent('#interact'),'Acció')
+  }else{
+   const overlays=await p.locator('#walk > :not(#veil):visible').evaluateAll(nodes=>nodes.map(el=>el.id||el.className))
+   assert.deepEqual(overlays,[])
+  }
+ }
+ const action=async(k='r')=>{await noHUD();await (mobile?hit('interact'):key(k))}
  await shot('menu')
  await hit('choose');await hit('start');await visible('walk');await pause()
  const normal=await save()
- await hit('dread');await hit('accept');await visible('walk')
+ await hit('dread');await visible('description')
+ assert.ok((await p.textContent('#description')).includes(mobile?'Acció':'R o Espai'))
+ await hit('accept');await p.waitForTimeout(380);await noHUD()
+ await shot('presence-no-hud')
+ if(mobile){
+  await hit('hide');await hidden('stick');await hidden('interact')
+  await p.touchscreen.tap(190,310);await noHUD()
+ }else{
+  for(const k of ['m','n','v','j','g','c','c'])await key(k)
+  await noHUD()
+ }
+ for(const on of [false,true]){
+  await (mobile?hit('torch'):key('f'))
+  await p.waitForFunction(on=>document.getElementById('torch').getAttribute('aria-pressed')===String(on),on)
+ }
+ await pause()
+ const old=await save('presencia')
+ assert.equal(old.mode,2)
+ await hidden('plan');await hidden('bookOpen')
+ await test('presencia',{mode:3,mini:true,monitor:true,field:{...old.field,compass:true}},'dread')
+ await noHUD();await pause()
+ const migrated=await save('presencia')
+ assert.equal(migrated.mode,2);assert.deepEqual(migrated.p,old.p)
+ assert.equal(migrated.field.compass,true)
+ await hit('resume');await noHUD()
  for(let i=0;i<3;i++){
   await pause();const q=at(670+i*30);await test('presencia',{p:q,angle:q.angle},'dread')
-  await action();await visible('popup')
+  if(!i)await shot('presence-key')
+  await action(i===1?'Space':'r');await visible('popup')
+  assert.equal(await p.textContent('#title'),['Una clau de llautó','Un rodet de cinta','La gravadora'][i])
   if(i<2)await hit('accept')
  }
- await hit('snap');await hit('accept');await pause()
+ await hit('snap');await hit('accept');await noHUD();await pause()
  assert.equal((await save('presencia')).ending,0)
  await test('presencia',{found:2,ending:-1},'dread');await action();await hit('record');await hit('accept');await pause()
  assert.equal((await save('presencia')).ending,1)
- console.log('Both story endings passed',mobile)
+ console.log('No HUD on entry, legacy saves and both endings OK',mobile?'touch':'desktop')
  await hit('leave');await hit('resume');await visible('walk')
  assert.deepEqual((await save()).p,normal.p)
  assert.deepEqual(error,[])
